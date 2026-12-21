@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Zestech Inc Initiative By Jayy Parmar{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="pill-badge">Business &amp; IT Courses &bull; Software Agency &bull; Placements</div>
+      <h1>We craft <span class="gradient-text">ecosystems</span> that grow businesses.</h1>
+      <p>
+        We're a full-service digital agency and tech community that believes being a <strong>Favorite brand</strong> is more valuable than just being a Famous one. From custom software &amp; mobile apps to IT, Finance, Technology, Interview Facing Techniques &amp; Entrepreneurship training.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'contact' %}" class="btn btn-primary">Contact Us &rarr;</a>
+        <a href="{% url 'services' %}" class="btn btn-light">Explore Services</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <span class="section-eyebrow" style="color:#38bdf8;">Zestech Inc Ecosystem</span>
+      <h3 style="color:#fff; font-size:1.35rem; margin-bottom:0.6rem;">Engineering, Remote Talent &amp; Tech Academy</h3>
+      <p style="font-size:0.92rem; color:#94a3b8; margin-bottom:0.5rem;">
+        Empowering enterprises with scalable software and preparing developers for global engineering careers.
+      </p>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <strong>25,000+</strong>
+          <span>Programmers Worldwide</span>
+        </div>
+        <div class="stat-box">
+          <strong>4 Core</strong>
+          <span>Engineering Services</span>
+        </div>
+        <div class="stat-box">
+          <strong>100%</strong>
+          <span>Custom &amp; Responsive</span>
+        </div>
+        <div class="stat-box">
+          <strong>Rajkot</strong>
+          <span>Gujarat &bull; Global Remote</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Our Services</span>
+      <h2>Provide You Great Services</h2>
+      <p>We understand the importance of approaching each work integrally and believe in the power of simple, transparent communication.</p>
+    </div>
+
+    <div class="grid-3">
+      {% for service in services %}
+      <div class="card">
+        <div class="icon-box">
+          {% if service.icon == 'smartphone' %}&#128241;{% elif service.icon == 'cpu' %}&#9881;{% else %}&#127760;{% endif %}
+        </div>
+        <h3>{{ service.title }}</h3>
+        <p style="color:var(--text-muted); font-size:0.94rem;">{{ service.description }}</p>
+        <a href="{% url 'service_detail' service.slug %}" class="btn btn-outline" style="margin-top:0.75rem; padding:0.55rem 1rem; font-size:0.86rem;">Learn More &rarr;</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="section section-soft">
+  <div class="container split-feature">
+    <div>
+      <span class="section-eyebrow">Why Choose Us</span>
+      <h2 style="font-size:clamp(1.75rem, 3vw, 2.35rem); margin-bottom:1rem;">A Global Community for Builders &amp; Programmers</h2>
+      <p style="color:var(--text-muted);">
+        ZestechInc is dedicated to reviving the geek in you and providing a strong battleground for programmers who dream of making it big in the world of software engineering.
+      </p>
+      <ul class="check-list">
+        <li><span class="check-dot">&#10003;</span><span>Dynamic programming tutorials, real-world problems, and practical solutions across .NET, Java, Python, C++, SQL &amp; AI/ML.</span></li>
+        <li><span class="check-dot">&#10003;</span><span>Consistent coding practice &amp; peer benchmarking to build production-grade software confidence.</span></li>
+        <li><span class="check-dot">&#10003;</span><span>Full-cycle agency delivery — from mobile apps and responsive web design to dedicated remote developers.</span></li>
+      </ul>
+      <a href="{% url 'about' %}" class="btn btn-primary">Learn More About Us</a>
+    </div>
+
+    <div class="card" style="background:linear-gradient(145deg, #0f172a, #1e293b); color:#fff; border:none;">
+      <span class="section-eyebrow" style="color:#38bdf8;">Business Courses &amp; Placements</span>
+      <h3 style="color:#fff; font-size:1.45rem; margin-bottom:0.8rem;">Career-Ready Training &amp; Corporate Tie-Ups</h3>
+      <p style="color:#cbd5e1; font-size:0.95rem;">
+        Topics include IT, Finance, Interview Facing Techniques, Technology &amp; Entrepreneurship alongside ICSE, CBSE &amp; GSEB 11th/12th coaching.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1.25rem 0;">
+        <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">Microsoft .NET</span>
+        <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">Core &amp; Adv. Java</span>
+        <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">SQL &amp; DBMS</span>
+        <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">AI &amp; ML</span>
+        <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">C / C++ / XML</span>
+      </div>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <a href="{% url 'subjects' %}" class="btn btn-light" style="padding:0.6rem 1.1rem; font-size:0.88rem;">View Subjects</a>
+        <a href="{% url 'register' %}" class="btn btn-primary" style="padding:0.6rem 1.1rem; font-size:0.88rem;">Register Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team Section (4 Photos) -->
+<section class="section" id="team">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Our Leadership &amp; Crew</span>
+      <h2>Meet The Team</h2>
+      <p>Driven by engineers, educators, and digital strategists committed to crafting impactful software and empowering talent.</p>
+    </div>
+
+    <div class="grid-4">
+      {% for member in team_members %}
+      <article class="team-card">
+        <div class="team-photo-wrap">
+          <img src="{{ member.photo_url }}" alt="{{ member.name }} - {{ member.role }}">
+        </div>
+        <div class="team-body">
+          <span class="team-role">{{ member.role }}</span>
+          <h3>{{ member.name }}</h3>
+          <p>{{ member.bio }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section section-soft" id="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Client Trust</span>
+      <h2>Trusted by Growing Businesses</h2>
+      <p>Organizations across Gujarat and beyond partner with Zestech Inc for software engineering and remote talent.</p>
+    </div>
+
+    <div class="grid-2">
+      {% for t in testimonials %}
+      <div class="card">
+        <div style="color:#f59e0b; margin-bottom:0.6rem; font-size:1rem;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p style="font-size:0.98rem; color:var(--text); margin-bottom:1rem;">"{{ t.quote }}"</p>
+        <strong style="display:block; font-size:0.95rem;">{{ t.company }}</strong>
+        <span style="font-size:0.82rem; color:var(--text-muted);">{{ t.client_name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Latest Blog -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Latest Insights</span>
+      <h2>Latest Blog &amp; Updates</h2>
+      <p>Stories on software modernization, developer growth, and scaling remote engineering teams.</p>
+    </div>
+
+    <div class="grid-3">
+      {% for post in blogs %}
+      <article class="card">
+        <span class="tag">{{ post.category }}</span>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin:0.75rem 0 0.35rem;">{{ post.published_date|date:"F d, Y" }} &bull; {{ post.author }}</p>
+        <h3 style="font-size:1.15rem; margin-bottom:0.65rem;">{{ post.title }}</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted);">{{ post.summary }}</p>
+        <a href="{% url 'blog_detail' post.slug %}" style="font-weight:600; color:var(--primary); font-size:0.9rem;">Read More &rarr;</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Consulting CTA & Newsletter -->
+<section class="section" style="padding-top:1rem;">
+  <div class="container">
+    <div class="cta-banner">
+      <div>
+        <span class="section-eyebrow" style="color:#7dd3fc;">Ready to Build?</span>
+        <h2 style="color:#fff; font-size:clamp(1.6rem, 3vw, 2.2rem); margin-bottom:0.75rem;">
+          Let's Build Your Next Software Product or Tech Career
+        </h2>
+        <p style="color:#cbd5e1; margin:0 0 1.25rem;">
+          Whether you want to modernize your company's website, hire remote developers, or master programming, our Rajkot &amp; remote team is ready.
+        </p>
+        <a href="{% url 'contact' %}" class="btn btn-light">Contact Us Today</a>
+      </div>
+
+      <div>
+        <h3 style="color:#fff; font-size:1.2rem; margin-bottom:0.5rem;">Subscribe to Newsletter</h3>
+        <p style="color:#cbd5e1; font-size:0.88rem; margin-bottom:1rem;">Get updates on new batches, placement drives, and tech insights.</p>
+        <form id="newsletterForm" action="{% url 'newsletter_subscribe' %}" method="post" class="newsletter-form">
+          {% csrf_token %}
+          {{ newsletter_form.email }}
+          <button type="submit" class="btn btn-primary">Subscribe</button>
+        </form>
+        <p id="newsletterMsg" style="font-size:0.85rem; margin-top:0.6rem; min-height:1.2rem;"></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

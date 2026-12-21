@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Get In Touch</span>
+    <h1>Contact Zestech Inc</h1>
+    <p>Have a software project, remote hiring requirement, or course question? Reach out to our Rajkot team.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-feature">
+    <div class="card">
+      <h2 style="margin-bottom:1.25rem;">Send Us a Message</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+          <small style="color:#dc2626;">{{ field.errors|striptags }}</small>
+          {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
+      </form>
+    </div>
+
+    <div style="display:grid; gap:1.25rem;">
+      <div class="card">
+        <span class="section-eyebrow">Office Address</span>
+        <h3>Rajkot Headquarters</h3>
+        <p style="color:var(--text-muted); margin:0;">
+          93, Panchvati Park Society, Near Jalaram Raghukul Hospital,<br>
+          Nr. Panchvati Hall, Street No - 3, Behind Shreenathji Tower,<br>
+          Rajkot - 360001, Gujarat, India
+        </p>
+      </div>
+      <div class="card">
+        <span class="section-eyebrow">Direct Channels</span>
+        <p style="margin:0 0 0.4rem;"><strong>Phone:</strong> (+91) 98242 18109 / (+91) 63533 77895</p>
+        <p style="margin:0 0 0.4rem;"><strong>Founder:</strong> jayyparmar@zestechinc.com</p>
+        <p style="margin:0 0 0.4rem;"><strong>HR &amp; Careers:</strong> hr@zestechinc.com</p>
+        <p style="margin:0;"><strong>Admin:</strong> admin@zestechinc.com</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

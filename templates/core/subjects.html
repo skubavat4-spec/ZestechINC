@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Subjects &amp; Courses - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Academy &amp; Training</span>
+    <h1>Subjects, Programming &amp; Business Courses</h1>
+    <p>Practical training in Microsoft .NET, Java, Databases, C/C++, AI &amp; ML, 11th–12th Board Classes, and Business/Interview Readiness.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:2.25rem;">
+      <a href="{% url 'subjects' %}" class="btn {% if active_category == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All Courses</a>
+      {% for key, label in categories %}
+      <a href="{% url 'subjects' %}?category={{ key }}" class="btn {% if active_category == key %}btn-primary{% else %}btn-outline{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="grid-3">
+      {% for course in courses %}
+      <div class="card">
+        <span class="tag">{{ course.get_category_display }}</span>
+        <h3 style="margin:0.85rem 0 0.45rem;">{{ course.title }}</h3>
+        <p style="font-size:0.82rem; color:var(--primary); font-weight:600; margin-bottom:0.6rem;">{{ course.level }} &bull; {{ course.duration }}</p>
+        <p style="font-size:0.9rem; color:var(--text-muted);">{{ course.description }}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin:1rem 0;">
+          {% for topic in course.topic_list %}
+          <span class="tag">{{ topic }}</span>
+          {% endfor %}
+        </div>
+        <a href="{% url 'register' %}" class="btn btn-outline" style="width:100%;">Enroll / Register</a>
+      </div>
+      {% empty %}
+      <p>No courses found in this category.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

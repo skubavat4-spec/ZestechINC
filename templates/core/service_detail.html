@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ service.title }} - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Service Overview</span>
+    <h1>{{ service.title }}</h1>
+    <p>{{ service.tagline }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-feature">
+    <div>
+      <h2>How We Deliver {{ service.title }}</h2>
+      <p style="color:var(--text-muted);">{{ service.description }}</p>
+      <ul class="check-list">
+        {% for item in service.highlight_list %}
+        <li><span class="check-dot">&#10003;</span><span>{{ item }}</span></li>
+        {% endfor %}
+      </ul>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.5rem;">
+        <a href="{% url 'contact' %}" class="btn btn-primary">Request a Quote</a>
+        <a href="{% url 'register' %}?course={{ service.title|urlencode }}" class="btn btn-outline">Book Consultation</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Other Services</h3>
+      <div style="display:grid; gap:0.85rem; margin-top:1rem;">
+        {% for other in other_services %}
+        <a href="{% url 'service_detail' other.slug %}" style="padding:0.9rem; border-radius:10px; border:1px solid var(--border); display:block;">
+          <strong>{{ other.title }}</strong>
+          <div style="font-size:0.85rem; color:var(--text-muted);">{{ other.tagline }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

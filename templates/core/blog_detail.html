@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="tag" style="background:rgba(255,255,255,0.12); color:#fff; border:none;">{{ post.category }}</span>
+    <h1 style="margin-top:0.85rem;">{{ post.title }}</h1>
+    <p>{{ post.published_date|date:"F d, Y" }} &bull; By {{ post.author }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-feature" style="align-items:start;">
+    <div class="card">
+      <p style="font-size:1.05rem; font-weight:500; color:var(--text);">{{ post.summary }}</p>
+      <hr style="border:none; border-top:1px solid var(--border); margin:1.5rem 0;">
+      <p style="color:var(--text-muted); white-space:pre-line;">{{ post.content }}</p>
+      <a href="{% url 'blog' %}" class="btn btn-outline" style="margin-top:1.5rem;">&larr; Back to All Articles</a>
+    </div>
+
+    <div class="card">
+      <h3>More Articles</h3>
+      <div style="display:grid; gap:0.85rem; margin-top:1rem;">
+        {% for item in recent_posts %}
+        <a href="{% url 'blog_detail' item.slug %}" style="padding:0.8rem; border:1px solid var(--border); border-radius:10px;">
+          <strong>{{ item.title }}</strong>
+          <div style="font-size:0.8rem; color:var(--text-muted);">{{ item.published_date|date:"M d, Y" }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

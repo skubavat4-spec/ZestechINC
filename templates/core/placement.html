@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement &amp; Tie-Ups - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Placements &amp; Corporate Tie-Ups</span>
+    <h1>Launch Your Tech Career with Zestech Inc</h1>
+    <p>Explore current openings, partner company tie-ups, placed candidate milestones, and our registered Udhyog Aadhar credentials.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:2rem;">
+      <a href="{% url 'placement' %}?tab=openings" class="btn {% if active_tab == 'openings' %}btn-primary{% else %}btn-outline{% endif %}">Current Openings</a>
+      <a href="{% url 'placement' %}?tab=tieups" class="btn {% if active_tab == 'tieups' %}btn-primary{% else %}btn-outline{% endif %}">Company Tie Up</a>
+      <a href="{% url 'placement' %}?tab=placed" class="btn {% if active_tab == 'placed' %}btn-primary{% else %}btn-outline{% endif %}">Candidates Placed</a>
+      <a href="{% url 'placement' %}?tab=udhyog" class="btn {% if active_tab == 'udhyog' %}btn-primary{% else %}btn-outline{% endif %}">Udhyog Aadhar Certificate</a>
+    </div>
+
+    {% if active_tab == 'tieups' %}
+    <div class="grid-2">
+      {% for comp in tieups %}
+      <div class="card">
+        <span class="tag">Hiring Partner</span>
+        <h3 style="margin:0.75rem 0 0.35rem;">{{ comp.name }}</h3>
+        <p style="color:var(--text-muted); margin-bottom:0.4rem;"><strong>Sector:</strong> {{ comp.sector }}</p>
+        <p style="color:var(--text-muted); margin:0;"><strong>Hiring Roles:</strong> {{ comp.roles }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% elif active_tab == 'placed' %}
+    <div class="card">
+      <h2>Candidates Placed Across Leading IT Companies</h2>
+      <p style="color:var(--text-muted);">Through our practical coding bootcamps, live project mentorship, and interview facing techniques, Zestech Inc trainees have been placed at software firms across Rajkot, Ahmedabad, and remote global teams.</p>
+      <a href="{% url 'register' %}" class="btn btn-primary">Join Placement Program</a>
+    </div>
+    {% elif active_tab == 'udhyog' %}
+    <div class="card">
+      <h2>MSME / Udhyog Aadhar Registered Organization</h2>
+      <p style="color:var(--text-muted);">Zestech Inc is an officially registered technology &amp; training enterprise operating from Rajkot, Gujarat, committed to transparent corporate tie-ups and verified skill certifications.</p>
+      <a href="{% url 'contact' %}" class="btn btn-outline">Request Verification Details</a>
+    </div>
+    {% else %}
+    <div class="grid-2">
+      {% for job in openings %}
+      <div class="card">
+        <span class="tag">{{ job.job_type }}</span>
+        <h3 style="margin:0.75rem 0 0.25rem;">{{ job.title }}</h3>
+        <p style="font-size:0.88rem; color:var(--primary); font-weight:600;">{{ job.company }} &bull; {{ job.location }}</p>
+        <p style="font-size:0.9rem; color:var(--text-muted);">{{ job.description }}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin:0.85rem 0;">
+          {% for skill in job.skill_list %}
+          <span class="tag">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        <a href="{% url 'register' %}" class="btn btn-primary" style="padding:0.55rem 1rem; font-size:0.86rem;">Apply Now</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

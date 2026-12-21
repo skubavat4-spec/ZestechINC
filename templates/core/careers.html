@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Careers - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Join Our Team</span>
+    <h1>Careers at Zestech Inc</h1>
+    <p>We're always looking for passionate developers, designers, and technical instructors in Rajkot and remote roles.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    {% for job in openings %}
+    <div class="card">
+      <span class="tag">{{ job.job_type }} &bull; {{ job.experience }}</span>
+      <h3 style="margin:0.85rem 0 0.3rem;">{{ job.title }}</h3>
+      <p style="font-size:0.88rem; color:var(--primary); font-weight:600;">{{ job.location }}</p>
+      <p style="color:var(--text-muted); font-size:0.92rem;">{{ job.description }}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin:0.9rem 0;">
+        {% for skill in job.skill_list %}
+        <span class="tag">{{ skill }}</span>
+        {% endfor %}
+      </div>
+      <a href="{% url 'contact' %}" class="btn btn-primary">Apply via Contact</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

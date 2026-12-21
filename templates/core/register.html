@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Registration - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Enroll or Inquire</span>
+    <h1>Registration</h1>
+    <p>Register for programming courses, business &amp; interview prep, placement assistance, or software project consultations.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-feature">
+    <div class="card">
+      <h2 style="margin-bottom:1.25rem;">Student &amp; Client Registration Form</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+          <small style="color:#dc2626;">{{ field.errors|striptags }}</small>
+          {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Registration</button>
+      </form>
+    </div>
+
+    <div>
+      <span class="section-eyebrow">Why Register With Us</span>
+      <h2>Fast-Track Your Tech &amp; Business Goals</h2>
+      <ul class="check-list">
+        <li><span class="check-dot">&#10003;</span><span>Hands-on live project mentoring with industry developers.</span></li>
+        <li><span class="check-dot">&#10003;</span><span>Flexible batches for college students, 11th/12th boards, and working professionals.</span></li>
+        <li><span class="check-dot">&#10003;</span><span>Direct placement support &amp; interview facing workshops.</span></li>
+      </ul>
+      <div class="card" style="margin-top:1.5rem;">
+        <h4>Need Immediate Help?</h4>
+        <p style="color:var(--text-muted); margin-bottom:0.5rem;">Call us directly:</p>
+        <strong>+91 98242 18109 &bull; +91 63533 77895</strong>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

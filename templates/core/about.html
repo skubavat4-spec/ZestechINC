@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">About Zestech Inc</span>
+    <h1>Building Connected Digital Ecosystems &amp; Skilled Programmers</h1>
+    <p>An initiative founded by Jayy Parmar in Rajkot, Gujarat — combining full-service software engineering with a global developer learning community.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-feature">
+    <div>
+      <span class="section-eyebrow">Our Story</span>
+      <h2>Favorite Brand Over Just Famous</h2>
+      <p style="color:var(--text-muted);">
+        We're a full-service digital agency and technology education hub. Over 25,000 learners worldwide have connected with Zestech Inc to sharpen their coding skills, benchmark against peers, and build production software.
+      </p>
+      <p style="color:var(--text-muted);">
+        From custom mobile applications, web platforms, and enterprise .NET/Python systems to IT staffing and academic coaching, we deliver practical excellence.
+      </p>
+    </div>
+    <div class="card">
+      <h3>Quick Facts</h3>
+      <ul class="check-list">
+        <li><span class="check-dot">&#10003;</span><span><strong>Founder:</strong> Jayy Parmar</span></li>
+        <li><span class="check-dot">&#10003;</span><span><strong>Headquarters:</strong> Panchvati Park Society, Rajkot - 360001</span></li>
+        <li><span class="check-dot">&#10003;</span><span><strong>Core Focus:</strong> Software, Mobile Apps, Web Design, Remote Talent, IT &amp; Business Training</span></li>
+        <li><span class="check-dot">&#10003;</span><span><strong>Community:</strong> 25,000+ Programmers &amp; Learners</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="team">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Leadership</span>
+      <h2>Our Core Team</h2>
+    </div>
+    <div class="grid-4">
+      {% for member in team_members %}
+      <article class="team-card">
+        <div class="team-photo-wrap">
+          <img src="{{ member.photo_url }}" alt="{{ member.name }}">
+        </div>
+        <div class="team-body">
+          <span class="team-role">{{ member.role }}</span>
+          <h3>{{ member.name }}</h3>
+          <p>{{ member.bio }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Testimonials</span>
+      <h2>What Our Partners Say</h2>
+    </div>
+    <div class="grid-2">
+      {% for t in testimonials %}
+      <div class="card">
+        <p>"{{ t.quote }}"</p>
+        <strong>{{ t.company }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Services - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">What We Build</span>
+    <h1>Our Software &amp; Digital Services</h1>
+    <p>End-to-end engineering, mobile apps, responsive web platforms, and dedicated remote developers tailored to your roadmap.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    {% for service in services %}
+    <div class="card">
+      <span class="tag">{{ service.tagline }}</span>
+      <h2 style="margin:0.85rem 0 0.65rem;">{{ service.title }}</h2>
+      <p style="color:var(--text-muted);">{{ service.description }}</p>
+      <ul class="check-list">
+        {% for item in service.highlight_list %}
+        <li><span class="check-dot">&#10003;</span><span>{{ item }}</span></li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'service_detail' service.slug %}" class="btn btn-primary">Explore {{ service.title }}</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

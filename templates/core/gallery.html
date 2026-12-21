@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Gallery - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Culture &amp; Team</span>
+    <h1>Zestech Inc Gallery</h1>
+    <p>Meet the people and moments behind Zestech Inc.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-4">
+    {% for member in team_members %}
+    <div class="team-card">
+      <div class="team-photo-wrap">
+        <img src="{{ member.photo_url }}" alt="{{ member.name }}">
+      </div>
+      <div class="team-body">
+        <span class="team-role">{{ member.role }}</span>
+        <h3>{{ member.name }}</h3>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

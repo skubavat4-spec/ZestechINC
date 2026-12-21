@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Video Showcase - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Media &amp; Demos</span>
+    <h1>Video Showcase</h1>
+    <p>Walkthroughs of Zestech Inc software solutions, coding tutorials, and student success stories.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    <div class="card">
+      <span class="tag">Engineering Overview</span>
+      <h3 style="margin-top:0.85rem;">Full-Cycle Web &amp; Mobile App Delivery</h3>
+      <p style="color:var(--text-muted);">How our Rajkot &amp; remote engineering team architects scalable platforms for growing businesses.</p>
+      <a href="{% url 'contact' %}" class="btn btn-primary">Schedule a Live Demo</a>
+    </div>
+    <div class="card">
+      <span class="tag">Academy &amp; Placements</span>
+      <h3 style="margin-top:0.85rem;">Developer Training &amp; Interview Prep</h3>
+      <p style="color:var(--text-muted);">Inside our coding sessions covering .NET, Java, Python, SQL, and interview facing techniques.</p>
+      <a href="{% url 'register' %}" class="btn btn-outline">Join Next Batch</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

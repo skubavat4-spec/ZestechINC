@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog - Zestech Inc{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow" style="color:#38bdf8;">Insights &amp; Articles</span>
+    <h1>Zestech Inc Blog</h1>
+    <p>Engineering stories, programming tutorials, and business technology insights.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-3">
+    {% for post in posts %}
+    <article class="card">
+      <span class="tag">{{ post.category }}</span>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin:0.75rem 0 0.35rem;">{{ post.published_date|date:"F d, Y" }} &bull; {{ post.author }}</p>
+      <h3>{{ post.title }}</h3>
+      <p style="color:var(--text-muted); font-size:0.92rem;">{{ post.summary }}</p>
+      <a href="{% url 'blog_detail' post.slug %}" style="font-weight:600; color:var(--primary);">Read More &rarr;</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
