@@ -5,28 +5,65 @@
 {% block content %}
 <section class="page-hero">
   <div class="container">
-    <span class="section-eyebrow" style="color:#38bdf8;">Join Our Team</span>
-    <h1>Careers at Zestech Inc</h1>
-    <p>We're always looking for passionate developers, designers, and technical instructors in Rajkot and remote roles.</p>
+    <span class="section-eyebrow" style="color:#fb923c;">Join Us</span>
+    <h1>Making the Workplace Meaningful</h1>
+    <p>We unearth something more valuable than goods — it's called "talent." Join Zestech Inc in shaping the future of technology.</p>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Why Choose Zestechinc?</span>
+      <h2>Unlock Your Potential With Zestechinc</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Innovate Fearlessly</h3>
+        <p style="color:var(--text-muted);">We thrive on innovation and encourage our team to push boundaries, explore the unknown, and turn ideas into reality.</p>
+      </div>
+      <div class="card">
+        <h3>Impact the World</h3>
+        <p style="color:var(--text-muted);">Our projects don't just stay on the drawing board; they make a real difference for businesses and learners.</p>
+      </div>
+      <div class="card">
+        <h3>Collaboration is Key</h3>
+        <p style="color:var(--text-muted);">Collaborate with brilliant minds from diverse backgrounds to create extraordinary software.</p>
+      </div>
+      <div class="card">
+        <h3>Your Growth Matters</h3>
+        <p style="color:var(--text-muted);">We invest in your professional growth with continuous learning opportunities, mentorship, and career development.</p>
+      </div>
+      <div class="card">
+        <h3>Work-Life Balance</h3>
+        <p style="color:var(--text-muted);">Enjoy flexible schedules, remote work options, and a supportive work environment.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section">
-  <div class="container grid-2">
-    {% for job in openings %}
-    <div class="card">
-      <span class="tag">{{ job.job_type }} &bull; {{ job.experience }}</span>
-      <h3 style="margin:0.85rem 0 0.3rem;">{{ job.title }}</h3>
-      <p style="font-size:0.88rem; color:var(--primary); font-weight:600;">{{ job.location }}</p>
-      <p style="color:var(--text-muted); font-size:0.92rem;">{{ job.description }}</p>
-      <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin:0.9rem 0;">
-        {% for skill in job.skill_list %}
-        <span class="tag">{{ skill }}</span>
-        {% endfor %}
-      </div>
-      <a href="{% url 'contact' %}" class="btn btn-primary">Apply via Contact</a>
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Open Roles</span>
+      <h2>Current Opportunities</h2>
     </div>
-    {% endfor %}
+    <div class="grid-3">
+      {% for job in openings %}
+      <div class="card">
+        <span class="tag">{{ job.job_type }} &bull; {{ job.experience }}</span>
+        <h3 style="margin:0.85rem 0 0.3rem; color:var(--navy);">{{ job.title }}</h3>
+        <p style="font-size:0.88rem; color:var(--primary); font-weight:600;">{{ job.location }}</p>
+        <p style="color:var(--text-muted); font-size:0.92rem;">{{ job.description }}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin:0.9rem 0;">
+          {% for skill in job.skill_list %}
+          <span class="tag">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        <a href="{% url 'contact' %}" class="btn btn-primary">Apply Now</a>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -29,8 +29,7 @@
   <header class="navbar">
     <div class="container nav-inner">
       <a href="{% url 'home' %}" class="brand">
-        <div class="brand-mark">Z</div>
-        <span>Zestech Inc <small>Initiative by Jayy Parmar</small></span>
+        <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo">
       </a>
 
       <button class="nav-toggle" id="navToggle" aria-label="Toggle Menu">&#9776;</button>
@@ -55,7 +54,6 @@
             <a href="{% url 'subjects' %}?category=database">Database (DBMS / SQL / MySQL)</a>
             <a href="{% url 'subjects' %}?category=java">Java (Core & Advanced)</a>
             <a href="{% url 'subjects' %}?category=programming">C, C++ & XML</a>
-            <a href="{% url 'subjects' %}?category=academic">11th & 12th (ICSE / CBSE / GSEB)</a>
             <a href="{% url 'subjects' %}?category=aiml">Artificial Intelligence & ML</a>
             <a href="{% url 'subjects' %}?category=business">Business & Entrepreneurship</a>
           </div>
@@ -93,8 +91,7 @@
       <div class="footer-grid">
         <div>
           <div class="brand" style="color: #fff; margin-bottom: 1rem;">
-            <div class="brand-mark">Z</div>
-            <span>Zestech Inc <small style="color:#94a3b8;">Initiative by Jayy Parmar</small></span>
+            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo" style="background:rgba(255,255,255,0.92); padding:6px 10px; border-radius:10px;">
           </div>
           <p style="font-size:0.9rem; color:#94a3b8;">
             We craft beautifully useful, connected digital ecosystems that grow businesses, empower developers, and build enduring relationships.

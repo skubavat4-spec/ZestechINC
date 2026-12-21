@@ -26,7 +26,6 @@ class StudentRegistrationForm(forms.ModelForm):
         ("Core & Advanced Java", "Course: Core & Advanced Java"),
         ("C / C++ / XML Programming", "Course: C / C++ / XML"),
         ("Artificial Intelligence & Machine Learning", "Course: AI & Machine Learning"),
-        ("11th & 12th Science / Commerce (ICSE/CBSE/GSEB)", "Classes: 11th & 12th (ICSE/CBSE/GSEB)"),
         ("Business & Entrepreneurship Courses", "Course: Business & Interview Prep"),
         ("Placement & Career Program", "Placement Assistance"),
     ]

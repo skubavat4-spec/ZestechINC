@@ -19,6 +19,22 @@ class ZestechSiteTests(TestCase):
         self.assertContains(response, "Vipul Shingala")
         self.assertEqual(TeamMember.objects.count(), 4)
 
+    def test_subjects_excludes_school_classes(self):
+        res = self.client.get(reverse("subjects"))
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, "11th")
+        self.assertNotContains(res, "12th")
+        self.assertNotContains(res, "ICSE")
+
+    def test_videos_and_tieups_render(self):
+        vres = self.client.get(reverse("video"))
+        self.assertEqual(vres.status_code, 200)
+        self.assertContains(vres, "youtube.com/embed/xmMo-qBaK-g")
+        pres = self.client.get(reverse("placement") + "?tab=tieups")
+        self.assertEqual(pres.status_code, 200)
+        self.assertContains(pres, "Amish Optical")
+        self.assertContains(pres, "Orange Exim Pvt. Ltd.")
+
     def test_all_public_pages_return_200(self):
         urls = [
             reverse("home"),

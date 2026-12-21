@@ -1,29 +1,39 @@
 {% extends 'base.html' %}
 
-{% block title %}Video Showcase - Zestech Inc{% endblock %}
+{% block title %}Video Lectures - Zestech Inc{% endblock %}
 
 {% block content %}
 <section class="page-hero">
   <div class="container">
-    <span class="section-eyebrow" style="color:#38bdf8;">Media &amp; Demos</span>
-    <h1>Video Showcase</h1>
-    <p>Walkthroughs of Zestech Inc software solutions, coding tutorials, and student success stories.</p>
+    <span class="section-eyebrow" style="color:#fb923c;">YouTube Video Library</span>
+    <h1>Zestech Inc Video Lectures</h1>
+    <p>Watch programming tutorials, interview facing techniques, and seminar sessions by Jayy Parmar directly on YouTube.</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="container grid-2">
-    <div class="card">
-      <span class="tag">Engineering Overview</span>
-      <h3 style="margin-top:0.85rem;">Full-Cycle Web &amp; Mobile App Delivery</h3>
-      <p style="color:var(--text-muted);">How our Rajkot &amp; remote engineering team architects scalable platforms for growing businesses.</p>
-      <a href="{% url 'contact' %}" class="btn btn-primary">Schedule a Live Demo</a>
-    </div>
-    <div class="card">
-      <span class="tag">Academy &amp; Placements</span>
-      <h3 style="margin-top:0.85rem;">Developer Training &amp; Interview Prep</h3>
-      <p style="color:var(--text-muted);">Inside our coding sessions covering .NET, Java, Python, SQL, and interview facing techniques.</p>
-      <a href="{% url 'register' %}" class="btn btn-outline">Join Next Batch</a>
+  <div class="container">
+    <div class="grid-3">
+      {% for video in videos %}
+      <article class="video-card">
+        <div class="video-embed-wrap">
+          <iframe
+            src="{{ video.embed_url }}"
+            title="{{ video.title }}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            loading="lazy"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="video-card-body">
+          <h3>{{ video.title }}</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem;">
+            <span class="tag">{{ video.author }}</span>
+            <a href="{{ video.watch_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:0.4rem 0.85rem; font-size:0.82rem;">Watch on YouTube &rarr;</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
     </div>
   </div>
 </section>

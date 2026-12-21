@@ -62,7 +62,6 @@ class CourseSubject(models.Model):
         ("database", "Database"),
         ("java", "Java"),
         ("programming", "Programming & Web"),
-        ("academic", "School & Board Classes"),
         ("aiml", "AI & Machine Learning"),
         ("business", "Business Courses"),
     ]
