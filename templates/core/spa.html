@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ site.seo_title }}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
   <meta name="description" content="{{ site.seo_description }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +70,7 @@
   <header class="navbar">
     <div class="container nav-inner">
       <a href="javascript:void(0)" onclick="showPage('home')" class="brand">
-        <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo">
+        <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo" style="height:56px; padding:4px 8px; border-radius:10px; background:#fff; box-shadow:0 4px 14px rgba(21,34,56,0.1);">
       </a>
 
       <button class="nav-toggle" id="navToggle" aria-label="Toggle Menu">&#9776;</button>
@@ -125,7 +126,7 @@
           </div>
 
           <div class="hero-card">
-            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" style="height:54px; width:auto; margin-bottom:1rem; background:rgba(255,255,255,0.95); padding:8px 14px; border-radius:12px;">
+            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" style="height:66px; width:auto; margin-bottom:1rem; background:#ffffff; padding:10px 16px; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,0.2);">
             <h3 style="color:#fff; font-size:1.35rem; margin-bottom:0.6rem;">Zestech Inc — Initiative by Jayy Parmar</h3>
             <p style="font-size:0.92rem; color:#cbd5e1; margin-bottom:0.5rem;">
               Dedicated to reviving the geek in you and delivering custom software, mobile apps, web design, and remote development talent.
@@ -270,9 +271,59 @@
         </div>
       </section>
       <section class="section">
+        <div class="container split-feature">
+          <div>
+            <span class="section-eyebrow">Our Business Expertise</span>
+            <h2>Favorite Brand Over Just Famous</h2>
+            <p style="color:var(--text-muted);">
+              We're a full-service digital agency and technology community founded by <strong>Jayy Parmar</strong> in Rajkot, Gujarat. Over 25,000 programmers worldwide have joined ZestechInc to sharpen their coding skills, benchmark against peers, and build production-grade software.
+            </p>
+            <p style="color:var(--text-muted);">
+              We understand the importance of approaching each work integrally and believe in the power of simple and easy communication.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Quick Facts</h3>
+            <ul class="check-list">
+              <li><span class="check-dot">&#10003;</span><span><strong>Founder &amp; Owner:</strong> Jayy Parmar</span></li>
+              <li><span class="check-dot">&#10003;</span><span><strong>Headquarters:</strong> Panchvati Park Society, Rajkot - 360001</span></li>
+              <li><span class="check-dot">&#10003;</span><span><strong>Core Services:</strong> Mobile Apps, Web Development, Software Development &amp; Remote Talent</span></li>
+              <li><span class="check-dot">&#10003;</span><span><strong>Community:</strong> 25,000+ Programmers &amp; 17+ Company Tie Ups</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="section section-soft">
         <div class="container grid-2">
           <div class="card"><h3>Our Mission</h3><p style="color:var(--text-muted);">{{ site.about_mission }}</p></div>
           <div class="card"><h3>Our Vision</h3><p style="color:var(--text-muted);">{{ site.about_vision }}</p></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container">
+          <div class="section-header"><span class="section-eyebrow">Leadership</span><h2>Meet Our Core Team</h2></div>
+          <div class="grid-4">
+            {% for member in team_members %}
+            <article class="team-card">
+              <div class="team-photo-wrap"><img src="{{ member.photo_url }}" alt="{{ member.name }}"></div>
+              <div class="team-body"><span class="team-role">{{ member.role }}</span><h3>{{ member.name }}</h3><p>{{ member.bio }}</p></div>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      <section class="section section-soft">
+        <div class="container">
+          <div class="section-header"><span class="section-eyebrow">Client Trust</span><h2>What Our Clients Say</h2></div>
+          <div class="grid-2">
+            {% for t in testimonials %}
+            <div class="card">
+              <div style="color:#f59e0b; margin-bottom:0.6rem;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p>"{{ t.quote }}"</p>
+              <strong style="color:var(--navy);">{{ t.company }}</strong>
+            </div>
+            {% endfor %}
+          </div>
         </div>
       </section>
     </div>

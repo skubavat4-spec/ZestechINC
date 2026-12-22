@@ -146,7 +146,7 @@ def api_register(request):
                 _send_email_safe(
                     subject=f"New Verified Registration: {reg.full_name} ({reg.course_or_service})",
                     message=f"Name: {reg.full_name}\nEmail: {reg.email}\nPhone: {reg.phone}\nCourse/Service: {reg.course_or_service}\nCity: {reg.city}",
-                    recipient_list=["jayyparmar@zestechinc.com"],
+                    recipient_list=["jayygroup@gmail.com"],
                 )
                 return JsonResponse({"ok": True, "verified": True, "message": "OTP verified! Registration completed & confirmation email sent."})
         return JsonResponse({"ok": False, "message": "Invalid OTP. Please check your email and try again."}, status=400)
@@ -180,7 +180,7 @@ def api_contact(request):
         _send_email_safe(
             subject=f"New Contact Enquiry: {inq.subject}",
             message=f"From: {inq.name} ({inq.email}, {inq.phone})\n\n{inq.message}",
-            recipient_list=[settings.ADMIN_ALERT_EMAIL],
+            recipient_list=["jayygroup@gmail.com"],
         )
         return JsonResponse({"ok": True, "message": "Thank you! Your message has been sent to Zestech Inc."})
     return JsonResponse({"ok": False, "message": "Please check your form details and try again."}, status=400)
@@ -209,6 +209,11 @@ def api_apply(request):
         subject=f"Application Received: {opp.title if opp else 'Zestech Inc'}",
         message=f"Hi {name},\n\nWe have received your application. Our HR team will review it and contact you soon.\n\nZestech Inc",
         recipient_list=[email],
+    )
+    _send_email_safe(
+        subject=f"New Job Application: {name} ({opp.title if opp else 'Zestech Inc'})",
+        message=f"Applicant: {name}\nEmail: {email}\nPhone: {phone}\nResume: {resume_url}\nNote: {cover_note}",
+        recipient_list=["jayygroup@gmail.com"],
     )
     return JsonResponse({"ok": True, "message": f"Application submitted for {opp.title if opp else 'Zestech Inc'}!"})
 
@@ -289,7 +294,7 @@ def admin_panel_login(request):
                 otp = f"{random.randint(100000, 999999)}"
                 request.session["pending_admin_otp"] = otp
                 request.session["pending_admin_uid"] = user.pk
-                recipients = ["jayyparmar@zestechinc.com"]
+                recipients = ["jayygroup@gmail.com"]
                 if settings.ADMIN_ALERT_EMAIL and settings.ADMIN_ALERT_EMAIL not in recipients:
                     recipients.append(settings.ADMIN_ALERT_EMAIL)
                 if user.email and user.email not in recipients:

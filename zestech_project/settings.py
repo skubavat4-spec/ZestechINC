@@ -117,7 +117,7 @@ DEFAULT_FROM_EMAIL = os.environ.get(
     "DEFAULT_FROM_EMAIL",
     f"Zestech Inc <{EMAIL_HOST_USER or 'noreply@zestechinc.com'}>",
 )
-ADMIN_ALERT_EMAIL = os.environ.get("ADMIN_ALERT_EMAIL", EMAIL_HOST_USER or "jayyparmar@zestechinc.com")
+ADMIN_ALERT_EMAIL = os.environ.get("ADMIN_ALERT_EMAIL", "jayygroup@gmail.com")
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend"
     if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
