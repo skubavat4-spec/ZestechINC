@@ -2,6 +2,42 @@ from django.db import models
 from django.templatetags.static import static
 
 
+class SiteSettings(models.Model):
+    hero_badge = models.CharField(
+        max_length=200,
+        default="Business Courses • IT, Finance, Interview Facing, Technology & Entrepreneurship",
+    )
+    hero_title = models.CharField(max_length=200, default="We craft ecosystems that grow businesses.")
+    hero_subtitle = models.TextField(
+        default="We're a full-service digital agency that believes being a Favorite brand is more valuable than just being a Famous one. We craft beautifully useful, connected ecosystems that grow businesses and build enduring relationships between brands and humans."
+    )
+    hero_cta_text = models.CharField(max_length=60, default="Contact Us")
+    about_title = models.CharField(max_length=200, default="Building Connected Digital Ecosystems & Skilled Programmers")
+    about_description = models.TextField(
+        default="An initiative founded by Jayy Parmar in Rajkot, Gujarat — combining full-service software engineering with a global developer learning community."
+    )
+    about_mission = models.TextField(
+        default="To empower 25,000+ programmers and businesses with practical software engineering, remote talent, and career-ready training."
+    )
+    about_vision = models.TextField(
+        default="To be a Favorite technology partner known for quality, transparency, and lasting human-brand relationships."
+    )
+    seo_title = models.CharField(max_length=160, default="Zestech Inc — Initiative By Jayy Parmar")
+    seo_description = models.TextField(
+        default="Zestech Inc — Software, Web & Mobile App Development, Remote Developers, IT & Business Courses, and Placement Solutions in Rajkot, Gujarat."
+    )
+    phone_primary = models.CharField(max_length=40, default="+91 98242 18109")
+    phone_secondary = models.CharField(max_length=40, default="+91 63533 77895")
+    email_primary = models.EmailField(default="jayyparmar@zestechinc.com")
+    address = models.TextField(
+        default="93, Panchvati Park Society, Near Jalaram Raghukul Hospital, Nr. Panchvati Hall, Street No - 3, Behind Shreenathji Tower, Rajkot - 360001, Gujarat, India"
+    )
+    footer_text = models.CharField(max_length=200, default="Copyright © Zestech Inc. All rights reserved.")
+
+    def __str__(self):
+        return "Zestech Inc Site Settings"
+
+
 class TeamMember(models.Model):
     name = models.CharField(max_length=120)
     role = models.CharField(max_length=120)
@@ -39,10 +75,7 @@ class Service(models.Model):
     tagline = models.CharField(max_length=220)
     description = models.TextField()
     icon = models.CharField(max_length=50, default="code")
-    highlights = models.TextField(
-        help_text="One feature/highlight per line",
-        blank=True,
-    )
+    highlights = models.TextField(help_text="One feature/highlight per line", blank=True)
     display_order = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -84,13 +117,26 @@ class CourseSubject(models.Model):
 
 
 class JobOpening(models.Model):
+    STATUS_CHOICES = [
+        ("Draft", "Draft"),
+        ("Published", "Published"),
+        ("Closed", "Closed"),
+    ]
     title = models.CharField(max_length=150)
+    category = models.CharField(max_length=80, default="Full-Time Job")
+    department = models.CharField(max_length=80, default="IT & Engineering")
     company = models.CharField(max_length=150, default="Zestech Inc")
     location = models.CharField(max_length=120, default="Rajkot, Gujarat / Remote")
-    job_type = models.CharField(max_length=60, default="Full-Time")
+    job_type = models.CharField(max_length=60, default="Full Time")
     experience = models.CharField(max_length=60, default="0-3 Years")
     skills = models.CharField(max_length=255)
     description = models.TextField(blank=True)
+    responsibilities = models.TextField(blank=True)
+    requirements = models.TextField(blank=True)
+    last_date = models.DateField(blank=True, null=True)
+    pdf_url = models.URLField(blank=True)
+    video_url = models.URLField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="Published")
     is_placement_tieup = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     posted_at = models.DateTimeField(auto_now_add=True)
@@ -106,14 +152,75 @@ class JobOpening(models.Model):
         return [s.strip() for s in self.skills.split(",") if s.strip()]
 
 
+class JobApplication(models.Model):
+    STATUS_CHOICES = [
+        ("New", "New"),
+        ("Reviewed", "Reviewed"),
+        ("Shortlisted", "Shortlisted"),
+        ("Rejected", "Rejected"),
+    ]
+    opportunity = models.ForeignKey(JobOpening, on_delete=models.SET_NULL, null=True, blank=True)
+    applicant_name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30)
+    resume_url = models.URLField(blank=True)
+    cover_note = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="New")
+    applied_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-applied_at"]
+
+    def __str__(self):
+        return f"{self.applicant_name} ({self.status})"
+
+
+class MediaAsset(models.Model):
+    TYPE_CHOICES = [
+        ("image", "Image (JPG/PNG/WebP)"),
+        ("document", "Document (PDF/DOC)"),
+        ("video", "Video (YouTube / MP4)"),
+    ]
+    SECTION_CHOICES = [
+        ("gallery", "Gallery"),
+        ("videos", "Video Lectures"),
+        ("home", "Homepage"),
+        ("careers", "Careers"),
+    ]
+    title = models.CharField(max_length=160)
+    file_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default="image")
+    file = models.FileField(upload_to="library/", blank=True, null=True)
+    external_url = models.URLField(blank=True, help_text="YouTube embed/watch URL or external file URL")
+    target_section = models.CharField(max_length=30, choices=SECTION_CHOICES, default="gallery")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-uploaded_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.file_type})"
+
+    @property
+    def asset_url(self):
+        if self.external_url:
+            return self.external_url
+        if self.file:
+            try:
+                return self.file.url
+            except ValueError:
+                pass
+        return ""
+
+
 class BlogPost(models.Model):
     title = models.CharField(max_length=180)
     slug = models.SlugField(unique=True)
-    category = models.CharField(max_length=80, default="Technology")
-    author = models.CharField(max_length=100, default="Zestech Inc Team")
+    category = models.CharField(max_length=80, default="Latest News")
+    author = models.CharField(max_length=100, default="zestechinc")
     published_date = models.DateField()
     summary = models.TextField()
     content = models.TextField()
+    is_published = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["-published_date", "id"]
@@ -174,3 +281,16 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class ActivityLog(models.Model):
+    admin_user = models.CharField(max_length=120, default="Admin")
+    action = models.CharField(max_length=40)
+    target = models.CharField(max_length=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.admin_user} {self.action} {self.target}"

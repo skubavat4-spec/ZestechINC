@@ -1,0 +1,709 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ site.seo_title }}</title>
+  <meta name="description" content="{{ site.seo_description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    .spa-page { display: none; animation: fadeIn 0.22s ease; }
+    .spa-page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* AI Chatbot Widget */
+    .chatbot-fab {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      width: 60px; height: 60px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 12px 28px rgba(249, 115, 22, 0.45);
+      font-size: 1.55rem; display: grid; place-items: center;
+      transition: transform 0.2s ease;
+    }
+    .chatbot-fab:hover { transform: scale(1.06); }
+    .chatbot-box {
+      position: fixed; bottom: 96px; right: 24px; z-index: 999;
+      width: min(360px, 92vw); background: #fff;
+      border-radius: 18px; border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(21, 34, 56, 0.25);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .chatbot-box.open { display: flex; }
+    .chatbot-head {
+      background: var(--navy); color: #fff; padding: 1rem 1.15rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .chatbot-messages {
+      height: 290px; overflow-y: auto; padding: 1rem;
+      display: flex; flex-direction: column; gap: 0.65rem; background: #f8fafc;
+    }
+    .chat-msg {
+      max-width: 82%; padding: 0.65rem 0.9rem; border-radius: 12px; font-size: 0.88rem; line-height: 1.45;
+    }
+    .chat-bot { background: #fff; color: var(--navy); border: 1px solid var(--border); align-self: flex-start; }
+    .chat-user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .chatbot-input-row {
+      display: flex; gap: 0.5rem; padding: 0.75rem; border-top: 1px solid var(--border); background: #fff;
+    }
+    .chatbot-input-row input {
+      flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar (Only Phone & Email - no extra links) -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-links">
+        <span>Phone: <a href="tel:{{ site.phone_primary|cut:' ' }}">{{ site.phone_primary }}</a> | <a href="tel:{{ site.phone_secondary|cut:' ' }}">{{ site.phone_secondary }}</a></span>
+        <span>Email: <a href="mailto:{{ site.email_primary }}">{{ site.email_primary }}</a></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar (Single-URL navigation, NO login/admin links) -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="javascript:void(0)" onclick="showPage('home')" class="brand">
+        <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo">
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle Menu">&#9776;</button>
+
+      <ul class="nav-menu" id="navMenu">
+        <li class="nav-item"><a class="nav-link active" href="javascript:void(0)" onclick="showPage('home')">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="javascript:void(0)" onclick="showPage('about')">About</a></li>
+        <li class="nav-item">
+          <a class="nav-link" href="javascript:void(0)" onclick="showPage('services')">Services &#9662;</a>
+          <div class="dropdown-menu">
+            {% for svc in services %}
+            <a href="javascript:void(0)" onclick="showPage('services')">{{ svc.title }}</a>
+            {% endfor %}
+            <a href="javascript:void(0)" onclick="showPage('video')">Video Showcase</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="javascript:void(0)" onclick="showPage('subjects')">Subject &#9662;</a>
+          <div class="dropdown-menu">
+            {% for key, label in categories %}
+            <a href="javascript:void(0)" onclick="showPage('subjects', '{{ key }}')">{{ label }}</a>
+            {% endfor %}
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="javascript:void(0)" onclick="showPage('placement')">Placement &#9662;</a>
+          <div class="dropdown-menu">
+            <a href="javascript:void(0)" onclick="showPage('placement', 'tieups')">Company Tie Up</a>
+            <a href="javascript:void(0)" onclick="showPage('placement', 'openings')">Current Openings</a>
+            <a href="javascript:void(0)" onclick="showPage('placement', 'placed')">Candidates Placed</a>
+          </div>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="javascript:void(0)" onclick="showPage('careers')">Careers</a></li>
+        <li class="nav-item"><a class="nav-link" href="javascript:void(0)" onclick="showPage('contact')">Contact Us</a></li>
+        <li class="nav-item"><a class="btn btn-primary" href="javascript:void(0)" onclick="showPage('register')">Registration</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HOME PAGE -->
+    <div id="page-home" class="spa-page active">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="pill-badge">{{ site.hero_badge }}</div>
+            <h1>{{ site.hero_title }}</h1>
+            <p>{{ site.hero_subtitle }}</p>
+            <div class="hero-actions">
+              <a href="javascript:void(0)" onclick="showPage('contact')" class="btn btn-primary">{{ site.hero_cta_text }} &rarr;</a>
+              <a href="javascript:void(0)" onclick="showPage('services')" class="btn btn-light">Explore Services</a>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" style="height:54px; width:auto; margin-bottom:1rem; background:rgba(255,255,255,0.95); padding:8px 14px; border-radius:12px;">
+            <h3 style="color:#fff; font-size:1.35rem; margin-bottom:0.6rem;">Zestech Inc — Initiative by Jayy Parmar</h3>
+            <p style="font-size:0.92rem; color:#cbd5e1; margin-bottom:0.5rem;">
+              Dedicated to reviving the geek in you and delivering custom software, mobile apps, web design, and remote development talent.
+            </p>
+            <div class="stat-grid">
+              <div class="stat-box"><strong>25,000+</strong><span>Programmers Worldwide</span></div>
+              <div class="stat-box"><strong>17+</strong><span>Company Tie Ups</span></div>
+              <div class="stat-box"><strong>14+</strong><span>Video Lectures</span></div>
+              <div class="stat-box"><strong>Rajkot</strong><span>Gujarat &bull; Global Remote</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Services</span>
+            <h2>Provide You the Great Services</h2>
+            <p>We understand the importance of approaching each work integrally and believe in the power of simple and easy communication.</p>
+          </div>
+          <div class="grid-3">
+            {% for service in services|slice:":3" %}
+            <div class="card">
+              <div class="icon-box">{% if service.icon == 'smartphone' %}&#128241;{% elif service.icon == 'cpu' %}&#9881;{% else %}&#127760;{% endif %}</div>
+              <h3>{{ service.title }}</h3>
+              <p style="color:var(--text-muted); font-size:0.94rem;">{{ service.description }}</p>
+              <a href="javascript:void(0)" onclick="showPage('services')" class="btn btn-outline" style="margin-top:0.75rem; padding:0.55rem 1rem; font-size:0.86rem;">Learn More &rarr;</a>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-soft">
+        <div class="container split-feature">
+          <div>
+            <span class="section-eyebrow">Why Choose Us</span>
+            <h2 style="font-size:clamp(1.75rem, 3vw, 2.35rem); color:var(--navy); margin-bottom:1rem;">A Global Community for Programmers</h2>
+            <p style="color:var(--text-muted);">
+              ZestechInc is dedicated to revive the geek in you and to provide a great battleground for programmers who dream of making it big in the world of programming.
+            </p>
+            <ul class="check-list">
+              <li><span class="check-dot">&#10003;</span><span>Easy-to-share strategies, tutorials, and resources across .NET, Java, C, C++, SQL, Python &amp; AI/ML.</span></li>
+              <li><span class="check-dot">&#10003;</span><span>Constant practice, peer benchmarking, and real-world software solutions.</span></li>
+              <li><span class="check-dot">&#10003;</span><span>Over 25,000 people worldwide have joined ZestechInc so far.</span></li>
+            </ul>
+            <a href="javascript:void(0)" onclick="showPage('about')" class="btn btn-primary">Learn More</a>
+          </div>
+          <div class="card" style="background:linear-gradient(145deg, #152238, #1f304d); color:#fff; border:none;">
+            <span class="section-eyebrow" style="color:#fb923c;">Subjects &amp; Business Courses</span>
+            <h3 style="color:#fff; font-size:1.45rem; margin-bottom:0.8rem;">IT, Finance, Interview Facing &amp; Entrepreneurship</h3>
+            <p style="color:#cbd5e1; font-size:0.95rem;">Dynamic programming tutorials and career-focused courses with practical guidance.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1.25rem 0;">
+              <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">Microsoft .NET</span>
+              <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">Core &amp; Adv. Java</span>
+              <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">SQL &amp; DBMS</span>
+              <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">AI &amp; ML</span>
+              <span class="tag" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.14);">C / C++ / XML</span>
+            </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="javascript:void(0)" onclick="showPage('subjects')" class="btn btn-light" style="padding:0.6rem 1.1rem; font-size:0.88rem;">View Subjects</a>
+              <a href="javascript:void(0)" onclick="showPage('register')" class="btn btn-primary" style="padding:0.6rem 1.1rem; font-size:0.88rem;">Register Now</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Team Section (4 Photos) -->
+      <section class="section" id="team">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Our Team</span>
+            <h2>Meet The Team</h2>
+            <p>The dedicated team driving Zestech Inc's software engineering, training, and digital growth.</p>
+          </div>
+          <div class="grid-4">
+            {% for member in team_members %}
+            <article class="team-card">
+              <div class="team-photo-wrap"><img src="{{ member.photo_url }}" alt="{{ member.name }}"></div>
+              <div class="team-body">
+                <span class="team-role">{{ member.role }}</span>
+                <h3>{{ member.name }}</h3>
+                <p>{{ member.bio }}</p>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials -->
+      <section class="section section-soft">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Testimonials</span>
+            <h2>What Our Clients Say</h2>
+          </div>
+          <div class="grid-2">
+            {% for t in testimonials %}
+            <div class="card">
+              <div style="color:#f59e0b; margin-bottom:0.6rem;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p>"{{ t.quote }}"</p>
+              <strong style="color:var(--navy);">{{ t.company }}</strong>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Newsletter CTA -->
+      <section class="section">
+        <div class="container">
+          <div class="cta-banner">
+            <div>
+              <span class="section-eyebrow" style="color:#fb923c;">Business Consulting</span>
+              <h2 style="color:#fff; margin-bottom:0.75rem;">Let's Grow Your Business Together</h2>
+              <p style="color:#cbd5e1; margin:0 0 1.25rem;">Connect with Zestech Inc for websites, custom software, mobile apps, or remote developers.</p>
+              <a href="javascript:void(0)" onclick="showPage('contact')" class="btn btn-primary">Contact Us</a>
+            </div>
+            <div>
+              <h3 style="color:#fff; margin-bottom:0.5rem;">Newsletter</h3>
+              <form id="newsletterForm" action="{% url 'newsletter_subscribe' %}" method="post" class="newsletter-form">
+                {% csrf_token %}
+                {{ newsletter_form.email }}
+                <button type="submit" class="btn btn-primary">Subscribe</button>
+              </form>
+              <p id="newsletterMsg" style="font-size:0.85rem; margin-top:0.6rem; min-height:1.2rem;"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2. ABOUT PAGE -->
+    <div id="page-about" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">About Zestech Inc</span>
+          <h1>{{ site.about_title }}</h1>
+          <p>{{ site.about_description }}</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container grid-2">
+          <div class="card"><h3>Our Mission</h3><p style="color:var(--text-muted);">{{ site.about_mission }}</p></div>
+          <div class="card"><h3>Our Vision</h3><p style="color:var(--text-muted);">{{ site.about_vision }}</p></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. SERVICES PAGE -->
+    <div id="page-services" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">What We Build</span>
+          <h1>Our Software &amp; Digital Services</h1>
+          <p>End-to-end engineering, mobile apps, responsive web platforms, and dedicated remote developers.</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container grid-2">
+          {% for service in services %}
+          <div class="card">
+            <span class="tag">{{ service.tagline }}</span>
+            <h2 style="margin:0.85rem 0 0.65rem;">{{ service.title }}</h2>
+            <p style="color:var(--text-muted);">{{ service.description }}</p>
+            <ul class="check-list">
+              {% for item in service.highlight_list %}
+              <li><span class="check-dot">&#10003;</span><span>{{ item }}</span></li>
+              {% endfor %}
+            </ul>
+            <a href="javascript:void(0)" onclick="showPage('register')" class="btn btn-primary">Inquire Now</a>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. SUBJECTS PAGE -->
+    <div id="page-subjects" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">Academy &amp; Training</span>
+          <h1>Subjects, Programming &amp; Business Courses</h1>
+          <p>Practical training in Microsoft .NET, Java, Databases, C/C++/XML, AI &amp; ML, and Business/Interview Readiness.</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container">
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:2rem;">
+            <button class="btn btn-primary subj-filter" onclick="filterSubjects('all', this)">All Courses</button>
+            {% for key, label in categories %}
+            <button class="btn btn-outline subj-filter" onclick="filterSubjects('{{ key }}', this)">{{ label }}</button>
+            {% endfor %}
+          </div>
+          <div class="grid-3">
+            {% for course in courses %}
+            <div class="card subj-card" data-cat="{{ course.category }}">
+              <span class="tag">{{ course.get_category_display }}</span>
+              <h3 style="margin:0.85rem 0 0.45rem;">{{ course.title }}</h3>
+              <p style="font-size:0.82rem; color:var(--primary); font-weight:600;">{{ course.level }} &bull; {{ course.duration }}</p>
+              <p style="font-size:0.9rem; color:var(--text-muted);">{{ course.description }}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin:1rem 0;">
+                {% for topic in course.topic_list %}<span class="tag">{{ topic }}</span>{% endfor %}
+              </div>
+              <a href="javascript:void(0)" onclick="showPage('register')" class="btn btn-outline" style="width:100%;">Enroll / Register</a>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. PLACEMENT PAGE -->
+    <div id="page-placement" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">Placements &amp; Corporate Tie-Ups</span>
+          <h1>Company Tie Ups &amp; Career Placements</h1>
+          <p>Explore our corporate tie-up partners, current openings, and placed candidate programs.</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container">
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:2rem;">
+            <button class="btn btn-primary place-tab" onclick="switchPlacementTab('tieups', this)">Company Tie Ups</button>
+            <button class="btn btn-outline place-tab" onclick="switchPlacementTab('openings', this)">Current Openings</button>
+            <button class="btn btn-outline place-tab" onclick="switchPlacementTab('placed', this)">Candidates Placed</button>
+          </div>
+          <div id="place-tieups" class="place-pane">
+            <div class="grid-tieup">
+              {% for comp in tieups %}
+              <div class="tieup-card">
+                <div class="tieup-logo-box {% if comp.dark %}dark-logo{% endif %}">
+                  <img src="{% static comp.logo %}" alt="{{ comp.name }}">
+                </div>
+                <span class="tieup-name">{{ comp.name }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div id="place-openings" class="place-pane" style="display:none;">
+            <div class="grid-2">
+              {% for job in openings %}
+              <div class="card">
+                <span class="tag">{{ job.job_type }}</span>
+                <h3 style="margin:0.75rem 0 0.25rem;">{{ job.title }}</h3>
+                <p style="font-size:0.88rem; color:var(--primary); font-weight:600;">{{ job.company }} &bull; {{ job.location }}</p>
+                <p style="font-size:0.9rem; color:var(--text-muted);">{{ job.description }}</p>
+                <a href="javascript:void(0)" onclick="showPage('careers')" class="btn btn-primary" style="padding:0.55rem 1rem; font-size:0.86rem;">Apply in Careers</a>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div id="place-placed" class="place-pane" style="display:none;">
+            <div class="card">
+              <h2>Candidates Placed</h2>
+              <p style="color:var(--text-muted);">Candidates trained at Zestech Inc in programming, software development, and interview facing techniques have been placed across our partner companies.</p>
+              <a href="javascript:void(0)" onclick="showPage('register')" class="btn btn-primary">Register for Placement Assistance</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 6. CAREERS PAGE -->
+    <div id="page-careers" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">Careers &amp; Opportunities</span>
+          <h1>Making the Workplace Meaningful</h1>
+          <p>We unearth something more valuable than goods — it's called "talent."</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container">
+          <div class="grid-3">
+            {% for job in openings %}
+            <div class="card">
+              <span class="tag">{{ job.category }} &bull; {{ job.job_type }}</span>
+              <h3 style="margin:0.85rem 0 0.3rem; color:var(--navy);">{{ job.title }}</h3>
+              <p style="font-size:0.86rem; color:var(--primary); font-weight:600;">{{ job.department }} &bull; {{ job.location }}</p>
+              <p style="color:var(--text-muted); font-size:0.9rem;">{{ job.description }}</p>
+              {% if job.last_date %}<p style="font-size:0.82rem; color:#64748b;">Last Date: {{ job.last_date }}</p>{% endif %}
+              <button class="btn btn-primary" onclick="openApplyModal({{ job.id }}, '{{ job.title|escapejs }}')">Apply Now</button>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 7. VIDEO PAGE -->
+    <div id="page-video" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">YouTube Video Library</span>
+          <h1>Zestech Inc Video Lectures</h1>
+          <p>Watch programming tutorials, interview facing techniques, and seminar sessions by Jayy Parmar.</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container grid-3">
+          {% for video in videos %}
+          <article class="video-card">
+            <div class="video-embed-wrap">
+              <iframe src="{{ video.embed_url }}" title="{{ video.title }}" loading="lazy" allowfullscreen></iframe>
+            </div>
+            <div class="video-card-body">
+              <h3>{{ video.title }}</h3>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem;">
+                <span class="tag">{{ video.author }}</span>
+                <a href="{{ video.watch_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:0.4rem 0.85rem; font-size:0.82rem;">Watch on YouTube &rarr;</a>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+          {% for mv in media_videos %}
+          <article class="video-card">
+            <div class="video-embed-wrap">
+              <iframe src="{{ mv.asset_url }}" title="{{ mv.title }}" loading="lazy" allowfullscreen></iframe>
+            </div>
+            <div class="video-card-body"><h3>{{ mv.title }}</h3><span class="tag">Uploaded Video</span></div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <!-- 8. BLOG & GALLERY -->
+    <div id="page-blog" class="spa-page">
+      <section class="page-hero"><div class="container"><h1>Latest News &amp; Updates</h1></div></section>
+      <section class="section">
+        <div class="container grid-3">
+          {% for post in blogs %}
+          <div class="card">
+            <span class="tag">{{ post.category }}</span>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin:0.6rem 0;">{{ post.published_date|date:"F d, Y" }}</p>
+            <h3>{{ post.title }}</h3>
+            <p style="color:var(--text-muted);">{{ post.content }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <div id="page-gallery" class="spa-page">
+      <section class="page-hero"><div class="container"><h1>Zestech Inc Gallery</h1></div></section>
+      <section class="section">
+        <div class="container grid-4">
+          {% for member in team_members %}
+          <div class="team-card">
+            <div class="team-photo-wrap"><img src="{{ member.photo_url }}" alt="{{ member.name }}"></div>
+            <div class="team-body"><span class="team-role">{{ member.role }}</span><h3>{{ member.name }}</h3></div>
+          </div>
+          {% endfor %}
+          {% for img in media_gallery %}
+          <div class="team-card">
+            <div class="team-photo-wrap"><img src="{{ img.asset_url }}" alt="{{ img.title }}"></div>
+            <div class="team-body"><h3>{{ img.title }}</h3></div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <!-- 9. REGISTRATION PAGE -->
+    <div id="page-register" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">Enroll or Inquire</span>
+          <h1>Registration</h1>
+          <p>Register for programming courses, business &amp; interview prep, placement assistance, or software consultations.</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container split-feature">
+          <div class="card">
+            <h2 style="margin-bottom:1.25rem;">Student &amp; Client Registration</h2>
+            <form id="registerForm" action="{% url 'api_register' %}" method="post">
+              {% csrf_token %}
+              {% for field in register_form %}
+              <div class="form-group"><label>{{ field.label }}</label>{{ field }}</div>
+              {% endfor %}
+              <button type="submit" class="btn btn-primary" style="width:100%;">Submit Registration</button>
+              <p id="registerMsg" style="margin-top:0.75rem; font-weight:600;"></p>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Need Immediate Help?</h3>
+            <p style="color:var(--text-muted);">You will receive a confirmation email upon registration.</p>
+            <strong>{{ site.phone_primary }} &bull; {{ site.phone_secondary }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 10. CONTACT PAGE -->
+    <div id="page-contact" class="spa-page">
+      <section class="page-hero">
+        <div class="container">
+          <span class="section-eyebrow" style="color:#fb923c;">Get In Touch</span>
+          <h1>Contact Zestech Inc</h1>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container split-feature">
+          <div class="card">
+            <h2 style="margin-bottom:1.25rem;">Send Us a Message</h2>
+            <form id="contactForm" action="{% url 'api_contact' %}" method="post">
+              {% csrf_token %}
+              {% for field in contact_form %}
+              <div class="form-group"><label>{{ field.label }}</label>{{ field }}</div>
+              {% endfor %}
+              <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
+              <p id="contactMsg" style="margin-top:0.75rem; font-weight:600;"></p>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Rajkot Headquarters</h3>
+            <p style="color:var(--text-muted);">{{ site.address }}</p>
+            <p><strong>Phone:</strong> {{ site.phone_primary }} / {{ site.phone_secondary }}</p>
+            <p><strong>Email:</strong> {{ site.email_primary }}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Job Apply Modal -->
+  <div id="applyModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:1000; place-items:center;">
+    <div class="card" style="width:min(460px, 92vw); position:relative;">
+      <button onclick="document.getElementById('applyModal').style.display='none'" style="position:absolute; right:14px; top:14px; border:none; background:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+      <h3 id="applyModalTitle">Apply for Opportunity</h3>
+      <form id="applyForm" action="{% url 'api_apply' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="opportunity_id" id="applyOppId">
+        <div class="form-group"><label>Full Name</label><input class="form-input" name="applicant_name" required></div>
+        <div class="form-group"><label>Email</label><input class="form-input" type="email" name="email" required></div>
+        <div class="form-group"><label>Phone</label><input class="form-input" name="phone" required></div>
+        <div class="form-group"><label>Resume / CV Link (Optional)</label><input class="form-input" type="url" name="resume_url" placeholder="https://drive.google.com/..."></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Application</button>
+        <p id="applyMsg" style="margin-top:0.65rem; font-weight:600;"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="color: #fff; margin-bottom: 1rem;">
+            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo" style="background:rgba(255,255,255,0.92); padding:6px 10px; border-radius:10px;">
+          </div>
+          <p style="font-size:0.9rem; color:#94a3b8;">We craft beautifully useful, connected ecosystems that grow businesses and build enduring relationships.</p>
+        </div>
+        <div>
+          <h4>Address Information</h4>
+          <p style="font-size:0.88rem; color:#cbd5e1; margin:0;">{{ site.address }}</p>
+        </div>
+        <div>
+          <h4>Call &amp; Mail</h4>
+          <ul class="footer-links" style="font-size:0.88rem;">
+            <li><a href="tel:{{ site.phone_primary|cut:' ' }}">{{ site.phone_primary }}</a></li>
+            <li><a href="tel:{{ site.phone_secondary|cut:' ' }}">{{ site.phone_secondary }}</a></li>
+            <li><a href="mailto:{{ site.email_primary }}">{{ site.email_primary }}</a></li>
+            <li><a href="mailto:hr@zestechinc.com">hr@zestechinc.com</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Explore Our Site</h4>
+          <ul class="footer-links" style="font-size:0.88rem;">
+            <li><a href="javascript:void(0)" onclick="showPage('about')">About Us</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('contact')">Contact Us</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('gallery')">Gallery</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('blog')">Blog</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>{{ site.footer_text }}</span>
+        <span>Rajkot, Gujarat</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating AI Chatbot -->
+  <button class="chatbot-fab" id="chatbotFab" title="Ask Zestech AI">&#128172;</button>
+  <div class="chatbot-box" id="chatbotBox">
+    <div class="chatbot-head">
+      <div><strong>Zestech AI Assistant</strong><div style="font-size:0.75rem; color:#cbd5e1;">Ask anything about Zestech Inc</div></div>
+      <button onclick="document.getElementById('chatbotBox').classList.remove('open')" style="background:none; border:none; color:#fff; font-size:1.25rem; cursor:pointer;">&times;</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-msg chat-bot">Hi! I'm Zestech AI. Ask me about our Services, Courses (.NET, Java, Python, AI/ML), Placements, or Contact details!</div>
+    </div>
+    <form class="chatbot-input-row" id="chatForm">
+      <input type="text" id="chatInput" placeholder="Type your question..." required>
+      <button type="submit" class="btn btn-primary" style="padding:0.5rem 0.9rem; font-size:0.85rem;">Send</button>
+    </form>
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  <script>
+    function showPage(name, param) {
+      document.querySelectorAll('.spa-page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + name);
+      if (target) target.classList.add('active');
+      document.getElementById('navMenu').classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (name === 'subjects' && param) filterSubjects(param);
+      if (name === 'placement' && param) switchPlacementTab(param);
+    }
+    function filterSubjects(cat, btn) {
+      document.querySelectorAll('.subj-card').forEach(c => {
+        c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'block' : 'none';
+      });
+      if (btn) {
+        document.querySelectorAll('.subj-filter').forEach(b => { b.className = 'btn btn-outline subj-filter'; });
+        btn.className = 'btn btn-primary subj-filter';
+      }
+    }
+    function switchPlacementTab(tab, btn) {
+      document.querySelectorAll('.place-pane').forEach(p => p.style.display = 'none');
+      const el = document.getElementById('place-' + tab);
+      if (el) el.style.display = 'block';
+      if (btn) {
+        document.querySelectorAll('.place-tab').forEach(b => { b.className = 'btn btn-outline place-tab'; });
+        btn.className = 'btn btn-primary place-tab';
+      }
+    }
+    function openApplyModal(id, title) {
+      document.getElementById('applyOppId').value = id;
+      document.getElementById('applyModalTitle').textContent = 'Apply: ' + title;
+      document.getElementById('applyModal').style.display = 'grid';
+    }
+    function wireAjaxForm(formId, msgId) {
+      const f = document.getElementById(formId);
+      const m = document.getElementById(msgId);
+      if (!f || !m) return;
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch(f.action, { method: 'POST', body: new FormData(f) });
+        const data = await res.json();
+        m.textContent = data.message;
+        m.style.color = data.ok ? '#059669' : '#dc2626';
+        if (data.ok) f.reset();
+      });
+    }
+    wireAjaxForm('registerForm', 'registerMsg');
+    wireAjaxForm('contactForm', 'contactMsg');
+    wireAjaxForm('applyForm', 'applyMsg');
+
+    // AI Chatbot
+    const fab = document.getElementById('chatbotFab');
+    const box = document.getElementById('chatbotBox');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatMsgs = document.getElementById('chatMessages');
+    fab.addEventListener('click', () => box.classList.toggle('open'));
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatMsgs.innerHTML += `<div class="chat-msg chat-user">${text}</div>`;
+      chatInput.value = '';
+      chatMsgs.scrollTop = chatMsgs.scrollHeight;
+      const res = await fetch('{% url "api_chatbot" %}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+      chatMsgs.innerHTML += `<div class="chat-msg chat-bot">${data.reply}</div>`;
+      chatMsgs.scrollTop = chatMsgs.scrollHeight;
+    });
+  </script>
+</body>
+</html>

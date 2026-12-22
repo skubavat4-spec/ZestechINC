@@ -1,12 +1,13 @@
 from datetime import date
 from django.core.management.base import BaseCommand
-from core.models import BlogPost, CourseSubject, JobOpening, Service, TeamMember, Testimonial
+from core.models import BlogPost, CourseSubject, JobOpening, Service, SiteSettings, TeamMember, Testimonial
 
 
 class Command(BaseCommand):
     help = "Seeds authentic Zestech Inc data (no school 11th/12th, no invented dummy content)"
 
     def handle(self, *args, **options):
+        SiteSettings.objects.get_or_create(pk=1)
         # Remove any school/board classes
         CourseSubject.objects.filter(category="academic").delete()
 

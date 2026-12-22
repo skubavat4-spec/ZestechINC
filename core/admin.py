@@ -1,15 +1,24 @@
 from django.contrib import admin
 from .models import (
+    ActivityLog,
     BlogPost,
     ContactInquiry,
     CourseSubject,
+    JobApplication,
     JobOpening,
+    MediaAsset,
     NewsletterSubscriber,
     Service,
+    SiteSettings,
     StudentRegistration,
     TeamMember,
     Testimonial,
 )
+
+admin.site.register(SiteSettings)
+admin.site.register(JobApplication)
+admin.site.register(MediaAsset)
+admin.site.register(ActivityLog)
 
 
 @admin.register(TeamMember)

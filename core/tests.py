@@ -1,97 +1,65 @@
+import json
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import ContactInquiry, NewsletterSubscriber, StudentRegistration, TeamMember
+from .models import ContactInquiry, JobApplication, NewsletterSubscriber, StudentRegistration, TeamMember
 
 
-class ZestechSiteTests(TestCase):
+class ZestechSPATests(TestCase):
     @classmethod
     def setUpTestData(cls):
         from django.core.management import call_command
         call_command("seed_data")
+        User.objects.create_user(username="staffadmin", password="TestPassword123!", is_staff=True)
 
-    def test_home_renders_four_team_photos(self):
-        response = self.client.get(reverse("home"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Jayy Parmar")
-        self.assertContains(response, "Harsh Mehta")
-        self.assertContains(response, "Vishvjeet Sinh")
-        self.assertContains(response, "Vipul Shingala")
+    def test_single_url_home_renders_all_sections_and_no_topbar_links(self):
+        res = self.client.get(reverse("home"))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "Jayy Parmar")
+        self.assertContains(res, "Zestech AI Assistant")
+        self.assertNotContains(res, "Udhyog Aadhar")
+        self.assertNotContains(res, "11th")
         self.assertEqual(TeamMember.objects.count(), 4)
 
-    def test_subjects_excludes_school_classes(self):
-        res = self.client.get(reverse("subjects"))
+    def test_chatbot_api(self):
+        res = self.client.post(
+            reverse("api_chatbot"),
+            data=json.dumps({"message": "What courses do you offer?"}),
+            content_type="application/json",
+        )
         self.assertEqual(res.status_code, 200)
-        self.assertNotContains(res, "11th")
-        self.assertNotContains(res, "12th")
-        self.assertNotContains(res, "ICSE")
+        self.assertIn("Microsoft .NET", res.json()["reply"])
 
-    def test_videos_and_tieups_render(self):
-        vres = self.client.get(reverse("video"))
-        self.assertEqual(vres.status_code, 200)
-        self.assertContains(vres, "youtube.com/embed/xmMo-qBaK-g")
-        pres = self.client.get(reverse("placement") + "?tab=tieups")
-        self.assertEqual(pres.status_code, 200)
-        self.assertContains(pres, "Amish Optical")
-        self.assertContains(pres, "Orange Exim Pvt. Ltd.")
-
-    def test_all_public_pages_return_200(self):
-        urls = [
-            reverse("home"),
-            reverse("about"),
-            reverse("services"),
-            reverse("service_detail", args=["application-development"]),
-            reverse("service_detail", args=["web-development"]),
-            reverse("service_detail", args=["software-development"]),
-            reverse("service_detail", args=["hire-remote-developer"]),
-            reverse("video"),
-            reverse("subjects"),
-            reverse("placement"),
-            reverse("careers"),
-            reverse("register"),
-            reverse("contact"),
-            reverse("blog"),
-            reverse("gallery"),
-        ]
-        for url in urls:
-            res = self.client.get(url)
-            self.assertEqual(res.status_code, 200, f"Failed for {url}")
-
-    def test_contact_form_submission(self):
-        res = self.client.post(
-            reverse("contact"),
-            {
-                "name": "Test Client",
-                "email": "client@example.com",
-                "phone": "+91 9824218109",
-                "subject": "Web Project",
-                "message": "Need a Django website.",
-            },
-        )
-        self.assertEqual(res.status_code, 302)
-        self.assertEqual(ContactInquiry.objects.count(), 1)
-
-    def test_registration_form_submission(self):
-        res = self.client.post(
-            reverse("register"),
-            {
-                "full_name": "Test Student",
-                "email": "student@example.com",
-                "phone": "9876543210",
-                "course_or_service": "Core & Advanced Java",
-                "education": "BCA",
-                "city": "Rajkot",
-                "notes": "Morning batch",
-            },
-        )
-        self.assertEqual(res.status_code, 302)
+    def test_api_register_contact_apply_newsletter(self):
+        r1 = self.client.post(reverse("api_register"), {
+            "full_name": "Test User", "email": "u@example.com", "phone": "9876543210",
+            "course_or_service": "Core & Advanced Java", "city": "Rajkot",
+        })
+        self.assertEqual(r1.status_code, 200)
         self.assertEqual(StudentRegistration.objects.count(), 1)
 
-    def test_newsletter_subscribe(self):
-        res = self.client.post(
-            reverse("newsletter_subscribe"),
-            {"email": "subscriber@example.com"},
-            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
-        )
-        self.assertEqual(res.status_code, 200)
+        r2 = self.client.post(reverse("api_contact"), {
+            "name": "Client", "email": "c@example.com", "phone": "9824218109",
+            "subject": "Web", "message": "Hello",
+        })
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(ContactInquiry.objects.count(), 1)
+
+        r3 = self.client.post(reverse("api_apply"), {
+            "applicant_name": "Dev", "email": "d@example.com", "phone": "9999999999",
+        })
+        self.assertEqual(r3.status_code, 200)
+        self.assertEqual(JobApplication.objects.count(), 1)
+
+        r4 = self.client.post(reverse("newsletter_subscribe"), {"email": "n@example.com"})
+        self.assertEqual(r4.status_code, 200)
         self.assertEqual(NewsletterSubscriber.objects.count(), 1)
+
+    def test_admin_panel_login_and_dashboard(self):
+        res = self.client.post(reverse("admin_panel_login"), {"username": "staffadmin", "password": "TestPassword123!"})
+        self.assertEqual(res.status_code, 302)
+        dash = self.client.get(reverse("admin_panel"))
+        self.assertEqual(dash.status_code, 200)
+        self.assertContains(dash, "01. Dashboard Overview")
+        self.assertContains(dash, "06. Careers &amp; Opportunities")

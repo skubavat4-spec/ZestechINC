@@ -1,0 +1,291 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zestech Inc — 15-Section CMS Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f1f5f9; font-family: 'Inter', system-ui, sans-serif; }
+    .cms-wrap { display: flex; min-height: 100vh; }
+    .cms-sidebar { width: 270px; background: #152238; color: #cbd5e1; flex-shrink: 0; padding: 1.25rem 0.9rem; }
+    .cms-sidebar a { display: block; padding: 0.52rem 0.85rem; border-radius: 8px; color: #cbd5e1; text-decoration: none; font-size: 0.87rem; margin-bottom: 0.2rem; }
+    .cms-sidebar a:hover, .cms-sidebar a.active { background: #f97316; color: #fff; font-weight: 600; }
+    .cms-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .cms-topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0.85rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .cms-content { padding: 1.5rem; }
+    .kpi-card { background: #fff; border-radius: 14px; padding: 1.2rem; border: 1px solid #e2e8f0; }
+    .kpi-card h3 { font-size: 1.65rem; font-weight: 800; color: #152238; margin: 0.2rem 0 0; }
+    .panel-card { background: #fff; border-radius: 14px; padding: 1.35rem; border: 1px solid #e2e8f0; margin-bottom: 1.25rem; }
+    @media (max-width: 992px) { .cms-wrap { flex-direction: column; } .cms-sidebar { width: 100%; } }
+  </style>
+</head>
+<body>
+<div class="cms-wrap">
+  <!-- Left Sidebar: 15 Sections -->
+  <aside class="cms-sidebar">
+    <div class="mb-3 px-2">
+      <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" style="height:40px; background:#fff; padding:4px 8px; border-radius:8px;">
+    </div>
+    <a href="?section=overview" class="{% if section == 'overview' %}active{% endif %}">01. Dashboard Overview</a>
+    <a href="?section=homepage" class="{% if section == 'homepage' %}active{% endif %}">02. Manage Homepage</a>
+    <a href="?section=about" class="{% if section == 'about' %}active{% endif %}">03. About Company</a>
+    <a href="?section=services" class="{% if section == 'services' %}active{% endif %}">04. Manage Ventures / Services</a>
+    <a href="?section=team" class="{% if section == 'team' %}active{% endif %}">05. Manage Team</a>
+    <a href="?section=careers" class="{% if section == 'careers' %}active{% endif %}">06. Careers &amp; Opportunities</a>
+    <a href="?section=media" class="{% if section == 'media' %}active{% endif %}">07. Media Library</a>
+    <a href="?section=news" class="{% if section == 'news' %}active{% endif %}">08. News &amp; Updates</a>
+    <a href="?section=applications" class="{% if section == 'applications' %}active{% endif %}">09. Job Applications</a>
+    <a href="?section=enquiries" class="{% if section == 'enquiries' %}active{% endif %}">10. Contact Enquiries</a>
+    <a href="?section=subscribers" class="{% if section == 'subscribers' %}active{% endif %}">11. Newsletter Subscribers</a>
+    <a href="?section=seo" class="{% if section == 'seo' %}active{% endif %}">12. SEO Management</a>
+    <a href="?section=settings" class="{% if section == 'settings' %}active{% endif %}">13. Website Settings</a>
+    <a href="?section=staff" class="{% if section == 'staff' %}active{% endif %}">14. Admin &amp; Staff Management</a>
+    <a href="?section=logs" class="{% if section == 'logs' %}active{% endif %}">15. Activity Logs</a>
+    <hr class="border-secondary">
+    <a href="/" target="_blank">View Live Website &rarr;</a>
+    <a href="{% url 'admin_panel_logout' %}" class="text-warning">Logout</a>
+  </aside>
+
+  <div class="cms-main">
+    <!-- Topbar -->
+    <header class="cms-topbar">
+      <input type="search" class="form-control form-control-sm" style="max-width:300px;" placeholder="Search dashboard...">
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-warning text-dark">Notifications: {{ new_enquiries }}</span>
+        <span class="fw-semibold small">Profile: {{ request.user.username }}</span>
+      </div>
+    </header>
+
+    <div class="cms-content">
+      {% if messages %}
+        {% for m in messages %}<div class="alert alert-success py-2">{{ m }}</div>{% endfor %}
+      {% endif %}
+
+      {% if section == 'overview' %}
+        <h4 class="fw-bold mb-3">01. Dashboard Overview</h4>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4 col-lg-2"><div class="kpi-card"><small class="text-muted">Total Opportunities</small><h3>{{ total_opportunities }}</h3></div></div>
+          <div class="col-md-4 col-lg-2"><div class="kpi-card"><small class="text-muted">Active Opportunities</small><h3>{{ active_opportunities }}</h3></div></div>
+          <div class="col-md-4 col-lg-2"><div class="kpi-card"><small class="text-muted">Total Applications</small><h3>{{ total_applications }}</h3></div></div>
+          <div class="col-md-4 col-lg-2"><div class="kpi-card"><small class="text-muted">New Enquiries</small><h3>{{ new_enquiries }}</h3></div></div>
+          <div class="col-md-4 col-lg-2"><div class="kpi-card"><small class="text-muted">Total Media</small><h3>{{ total_media }}</h3></div></div>
+          <div class="col-md-4 col-lg-2"><div class="kpi-card"><small class="text-muted">Published Updates</small><h3>{{ published_updates }}</h3></div></div>
+        </div>
+        <div class="panel-card d-flex gap-2 flex-wrap">
+          <a href="?section=careers" class="btn btn-sm btn-primary">+ Add New Opportunity</a>
+          <a href="?section=media" class="btn btn-sm btn-outline-primary">+ Upload Media / Video</a>
+          <a href="?section=news" class="btn btn-sm btn-outline-dark">+ Publish News</a>
+          <a href="?section=applications" class="btn btn-sm btn-outline-secondary">Review Applications</a>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-4"><div class="panel-card"><h6>Recent Job Applications</h6>{% for a in recent_applications %}<div class="small border-bottom py-2"><strong>{{ a.applicant_name }}</strong> — {{ a.status }}</div>{% empty %}<p class="small text-muted">No applications yet.</p>{% endfor %}</div></div>
+          <div class="col-lg-4"><div class="panel-card"><h6>Recently Uploaded Files</h6>{% for m in recent_media %}<div class="small border-bottom py-2"><strong>{{ m.title }}</strong> ({{ m.file_type }})</div>{% empty %}<p class="small text-muted">No media uploaded yet.</p>{% endfor %}</div></div>
+          <div class="col-lg-4"><div class="panel-card"><h6>Recent Website Activities</h6>{% for l in recent_logs %}<div class="small border-bottom py-2">{{ l.admin_user }}: {{ l.action }} {{ l.target }}</div>{% empty %}<p class="small text-muted">No activities yet.</p>{% endfor %}</div></div>
+        </div>
+
+      {% elif section == 'homepage' %}
+        <div class="panel-card">
+          <h5>02. Manage Homepage</h5>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="save_homepage">
+            <div class="mb-3"><label class="form-label">Hero Badge</label><input class="form-control" name="hero_badge" value="{{ site.hero_badge }}"></div>
+            <div class="mb-3"><label class="form-label">Hero Title</label><input class="form-control" name="hero_title" value="{{ site.hero_title }}"></div>
+            <div class="mb-3"><label class="form-label">Hero Subtitle</label><textarea class="form-control" rows="3" name="hero_subtitle">{{ site.hero_subtitle }}</textarea></div>
+            <div class="mb-3"><label class="form-label">CTA Button Text</label><input class="form-control" name="hero_cta_text" value="{{ site.hero_cta_text }}"></div>
+            <button class="btn btn-primary">Save Homepage</button>
+          </form>
+        </div>
+
+      {% elif section == 'about' %}
+        <div class="panel-card">
+          <h5>03. About Company</h5>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="save_about">
+            <div class="mb-3"><label class="form-label">About Title</label><input class="form-control" name="about_title" value="{{ site.about_title }}"></div>
+            <div class="mb-3"><label class="form-label">Company Description</label><textarea class="form-control" rows="3" name="about_description">{{ site.about_description }}</textarea></div>
+            <div class="mb-3"><label class="form-label">Mission</label><textarea class="form-control" rows="2" name="about_mission">{{ site.about_mission }}</textarea></div>
+            <div class="mb-3"><label class="form-label">Vision</label><textarea class="form-control" rows="2" name="about_vision">{{ site.about_vision }}</textarea></div>
+            <button class="btn btn-primary">Save About</button>
+          </form>
+        </div>
+
+      {% elif section == 'services' %}
+        <div class="panel-card">
+          <h5>04. Manage Ventures / Services</h5>
+          <form method="post" class="row g-2 mb-4">{% csrf_token %}<input type="hidden" name="action" value="add_service">
+            <div class="col-md-4"><input class="form-control" name="title" placeholder="Service Title" required></div>
+            <div class="col-md-4"><input class="form-control" name="tagline" placeholder="Tagline"></div>
+            <div class="col-md-4"><button class="btn btn-primary w-100">Add Service</button></div>
+            <div class="col-12"><textarea class="form-control" name="description" rows="2" placeholder="Description"></textarea></div>
+          </form>
+          {% for s in services %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div><strong>{{ s.title }}</strong> <small class="text-muted">{{ s.tagline }}</small></div>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_service"><input type="hidden" name="id" value="{{ s.id }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+          </div>
+          {% endfor %}
+        </div>
+
+      {% elif section == 'team' %}
+        <div class="panel-card">
+          <h5>05. Manage Team</h5>
+          <form method="post" enctype="multipart/form-data" class="row g-2 mb-4">{% csrf_token %}<input type="hidden" name="action" value="add_team">
+            <div class="col-md-3"><input class="form-control" name="name" placeholder="Name" required></div>
+            <div class="col-md-3"><input class="form-control" name="role" placeholder="Designation" required></div>
+            <div class="col-md-3"><input class="form-control" type="file" name="photo" accept="image/*"></div>
+            <div class="col-md-3"><button class="btn btn-primary w-100">Add Team Member</button></div>
+            <div class="col-12"><input class="form-control" name="bio" placeholder="Short Bio"></div>
+          </form>
+          {% for t in team_members %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div><strong>{{ t.name }}</strong> — {{ t.role }}</div>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_team"><input type="hidden" name="id" value="{{ t.id }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+          </div>
+          {% endfor %}
+        </div>
+
+      {% elif section == 'careers' %}
+        <div class="panel-card">
+          <h5>06. Careers &amp; Opportunities — Add New Opportunity</h5>
+          <form method="post" class="row g-2 mb-4">{% csrf_token %}<input type="hidden" name="action" value="save_opportunity">
+            <div class="col-md-4"><label class="form-label small">Job Title</label><input class="form-control" name="title" placeholder="Python Developer" required></div>
+            <div class="col-md-4"><label class="form-label small">Category</label><input class="form-control" name="category" placeholder="Internship / Job" value="Internship"></div>
+            <div class="col-md-4"><label class="form-label small">Department</label><input class="form-control" name="department" value="IT"></div>
+            <div class="col-md-3"><label class="form-label small">Location</label><input class="form-control" name="location" value="Ahmedabad"></div>
+            <div class="col-md-3"><label class="form-label small">Job Type</label><input class="form-control" name="job_type" value="Full Time"></div>
+            <div class="col-md-3"><label class="form-label small">Experience</label><input class="form-control" name="experience" value="Fresher"></div>
+            <div class="col-md-3"><label class="form-label small">Last Date</label><input class="form-control" type="date" name="last_date"></div>
+            <div class="col-md-4"><label class="form-label small">Skills Required</label><input class="form-control" name="skills" placeholder="Python, Django, SQL"></div>
+            <div class="col-md-4"><label class="form-label small">PDF URL (Job Description)</label><input class="form-control" type="url" name="pdf_url" placeholder="https://..."></div>
+            <div class="col-md-4"><label class="form-label small">Video URL (Intro)</label><input class="form-control" type="url" name="video_url" placeholder="https://youtube.com/..."></div>
+            <div class="col-md-4"><label class="form-label small">Description</label><textarea class="form-control" rows="2" name="description"></textarea></div>
+            <div class="col-md-4"><label class="form-label small">Responsibilities</label><textarea class="form-control" rows="2" name="responsibilities"></textarea></div>
+            <div class="col-md-4"><label class="form-label small">Requirements</label><textarea class="form-control" rows="2" name="requirements"></textarea></div>
+            <div class="col-md-3"><label class="form-label small">Status</label><select class="form-select" name="status"><option value="Published">Published</option><option value="Draft">Draft</option><option value="Closed">Closed</option></select></div>
+            <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100">Save Opportunity</button></div>
+          </form>
+          <h6>All Opportunities</h6>
+          {% for o in opportunities %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2 flex-wrap gap-2">
+            <div><strong>{{ o.title }}</strong> <span class="badge bg-secondary">{{ o.status }}</span> <small class="text-muted">{{ o.category }} &bull; {{ o.location }}</small></div>
+            <div class="d-flex gap-2">
+              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_opportunity"><input type="hidden" name="id" value="{{ o.id }}"><button class="btn btn-sm btn-outline-primary">{% if o.status == 'Published' %}Unpublish{% else %}Publish{% endif %}</button></form>
+              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_opportunity"><input type="hidden" name="id" value="{{ o.id }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+      {% elif section == 'media' %}
+        <div class="panel-card">
+          <h5>07. Media Library</h5>
+          <form method="post" enctype="multipart/form-data" class="row g-2 mb-4">{% csrf_token %}<input type="hidden" name="action" value="add_media">
+            <div class="col-md-3"><input class="form-control" name="title" placeholder="File / Video Title" required></div>
+            <div class="col-md-2"><select class="form-select" name="file_type"><option value="image">Image</option><option value="document">Document</option><option value="video">Video</option></select></div>
+            <div class="col-md-2"><select class="form-select" name="target_section"><option value="gallery">Gallery</option><option value="videos">Video Lectures</option><option value="home">Homepage</option><option value="careers">Careers</option></select></div>
+            <div class="col-md-3"><input class="form-control" type="url" name="external_url" placeholder="YouTube / External URL"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Upload / Add</button></div>
+            <div class="col-md-6"><input class="form-control" type="file" name="file"></div>
+          </form>
+          {% for m in media_assets %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div><strong>{{ m.title }}</strong> <span class="badge bg-info text-dark">{{ m.file_type }}</span> &rarr; {{ m.target_section }} <small class="text-muted">{{ m.uploaded_at|date:"M d, Y" }}</small></div>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_media"><input type="hidden" name="id" value="{{ m.id }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+          </div>
+          {% endfor %}
+        </div>
+
+      {% elif section == 'news' %}
+        <div class="panel-card">
+          <h5>08. News &amp; Updates</h5>
+          <form method="post" class="row g-2 mb-4">{% csrf_token %}<input type="hidden" name="action" value="add_news">
+            <div class="col-md-6"><input class="form-control" name="title" placeholder="News Title" required></div>
+            <div class="col-md-4"><input class="form-control" name="category" value="Latest News"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Publish</button></div>
+            <div class="col-12"><textarea class="form-control" name="content" rows="2" placeholder="Announcement details..."></textarea></div>
+          </form>
+          {% for b in blogs %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div><strong>{{ b.title }}</strong> <small class="text-muted">{{ b.published_date }}</small></div>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_news"><input type="hidden" name="id" value="{{ b.id }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+          </div>
+          {% endfor %}
+        </div>
+
+      {% elif section == 'applications' %}
+        <div class="panel-card">
+          <h5>09. Job Applications</h5>
+          {% for a in applications %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2 flex-wrap gap-2">
+            <div><strong>{{ a.applicant_name }}</strong> ({{ a.email }}, {{ a.phone }}) — {% if a.opportunity %}{{ a.opportunity.title }}{% endif %}</div>
+            <form method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="action" value="update_application_status"><input type="hidden" name="id" value="{{ a.id }}">
+              <select name="status" class="form-select form-select-sm"><option value="New" {% if a.status == 'New' %}selected{% endif %}>New</option><option value="Reviewed" {% if a.status == 'Reviewed' %}selected{% endif %}>Reviewed</option><option value="Shortlisted" {% if a.status == 'Shortlisted' %}selected{% endif %}>Shortlisted</option><option value="Rejected" {% if a.status == 'Rejected' %}selected{% endif %}>Rejected</option></select>
+              <button class="btn btn-sm btn-primary">Update</button>
+            </form>
+          </div>
+          {% empty %}<p class="text-muted">No job applications yet.</p>{% endfor %}
+        </div>
+
+      {% elif section == 'enquiries' %}
+        <div class="panel-card">
+          <h5>10. Contact Enquiries &amp; Student Registrations</h5>
+          <h6>Contact Messages</h6>
+          {% for e in enquiries %}<div class="border-bottom py-2 small"><strong>{{ e.name }}</strong> ({{ e.email }}, {{ e.phone }}) — <em>{{ e.subject }}</em>: {{ e.message }}</div>{% empty %}<p class="small text-muted">No enquiries yet.</p>{% endfor %}
+          <h6 class="mt-4">Student / Client Registrations</h6>
+          {% for r in registrations %}<div class="border-bottom py-2 small"><strong>{{ r.full_name }}</strong> ({{ r.email }}, {{ r.phone }}) — {{ r.course_or_service }} ({{ r.city }})</div>{% empty %}<p class="small text-muted">No registrations yet.</p>{% endfor %}
+        </div>
+
+      {% elif section == 'subscribers' %}
+        <div class="panel-card">
+          <h5>11. Newsletter Subscribers</h5>
+          {% for s in subscribers %}<div class="border-bottom py-2 small">{{ s.email }} <span class="text-muted">({{ s.subscribed_at|date:"M d, Y" }})</span></div>{% empty %}<p class="text-muted">No subscribers yet.</p>{% endfor %}
+        </div>
+
+      {% elif section == 'seo' %}
+        <div class="panel-card">
+          <h5>12. SEO Management</h5>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="save_seo">
+            <div class="mb-3"><label class="form-label">Page Title</label><input class="form-control" name="seo_title" value="{{ site.seo_title }}"></div>
+            <div class="mb-3"><label class="form-label">Meta Description</label><textarea class="form-control" rows="3" name="seo_description">{{ site.seo_description }}</textarea></div>
+            <button class="btn btn-primary">Save SEO</button>
+          </form>
+        </div>
+
+      {% elif section == 'settings' %}
+        <div class="panel-card">
+          <h5>13. Website Settings</h5>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="save_settings">
+            <div class="row g-2 mb-3">
+              <div class="col-md-4"><label class="form-label">Primary Phone</label><input class="form-control" name="phone_primary" value="{{ site.phone_primary }}"></div>
+              <div class="col-md-4"><label class="form-label">Secondary Phone</label><input class="form-control" name="phone_secondary" value="{{ site.phone_secondary }}"></div>
+              <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" name="email_primary" value="{{ site.email_primary }}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label">Address</label><textarea class="form-control" rows="2" name="address">{{ site.address }}</textarea></div>
+            <div class="mb-3"><label class="form-label">Footer Text</label><input class="form-control" name="footer_text" value="{{ site.footer_text }}"></div>
+            <button class="btn btn-primary">Save Settings</button>
+          </form>
+        </div>
+
+      {% elif section == 'staff' %}
+        <div class="panel-card">
+          <h5>14. Admin &amp; Staff Management</h5>
+          <form method="post" class="row g-2 mb-4">{% csrf_token %}<input type="hidden" name="action" value="add_staff">
+            <div class="col-md-3"><input class="form-control" name="username" placeholder="Username" required></div>
+            <div class="col-md-3"><input class="form-control" type="email" name="email" placeholder="Email"></div>
+            <div class="col-md-3"><input class="form-control" type="password" name="password" placeholder="Password" required></div>
+            <div class="col-md-3"><button class="btn btn-primary w-100">Add Staff</button></div>
+          </form>
+          {% for u in staff_users %}<div class="border-bottom py-2 small"><strong>{{ u.username }}</strong> ({{ u.email }})</div>{% endfor %}
+        </div>
+
+      {% elif section == 'logs' %}
+        <div class="panel-card">
+          <h5>15. Activity Logs</h5>
+          {% for l in logs %}<div class="border-bottom py-2 small"><strong>{{ l.admin_user }}</strong> {{ l.action }} <em>{{ l.target }}</em> <span class="text-muted">({{ l.created_at|date:"M d, Y H:i" }})</span></div>{% empty %}<p class="text-muted">No logs yet.</p>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,21 +1,27 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Zestech Inc — Initiative By Jayy Parmar{% endblock %}</title>
-  <meta name="description" content="Zestech Inc — Software, Web & Mobile App Development, Remote Developers, IT & Business Courses, and Placement Solutions in Rajkot, Gujarat.">
+  <meta name="description"
+    content="Zestech Inc — Software, Web & Mobile App Development, Remote Developers, IT & Business Courses, and Placement Solutions in Rajkot, Gujarat.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
   <div class="topbar">
     <div class="container topbar-inner">
       <div class="topbar-links">
-        <span>Phone: <a href="tel:+919824218109">+91 98242 18109</a> | <a href="tel:+916353377895">+91 63533 77895</a></span>
+        <span>Phone: <a href="tel:+919824218109">+91 98242 18109</a> | <a href="tel:+916353377895">+91 63533
+            77895</a></span>
         <span>Email: <a href="mailto:jayyparmar@zestechinc.com">jayyparmar@zestechinc.com</a></span>
       </div>
       <div class="topbar-links">
@@ -77,7 +83,7 @@
   {% if messages %}
   <div class="container" style="margin-top: 1.25rem;">
     {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
     {% endfor %}
   </div>
   {% endif %}
@@ -91,10 +97,12 @@
       <div class="footer-grid">
         <div>
           <div class="brand" style="color: #fff; margin-bottom: 1rem;">
-            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo" style="background:rgba(255,255,255,0.92); padding:6px 10px; border-radius:10px;">
+            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo"
+              style="background:rgba(255,255,255,0.92); padding:6px 10px; border-radius:10px;">
           </div>
           <p style="font-size:0.9rem; color:#94a3b8;">
-            We craft beautifully useful, connected digital ecosystems that grow businesses, empower developers, and build enduring relationships.
+            We craft beautifully useful, connected digital ecosystems that grow businesses, empower developers, and
+            build enduring relationships.
           </p>
         </div>
 
@@ -142,4 +150,5 @@
 
   <script src="{% static 'js/main.js' %}"></script>
 </body>
+
 </html>

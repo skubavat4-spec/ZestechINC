@@ -1,15 +1,30 @@
+import json
+from datetime import date
+
+from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.models import User
+from django.core.mail import send_mail
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from .forms import ContactInquiryForm, NewsletterForm, StudentRegistrationForm
 from .models import (
+    ActivityLog,
     BlogPost,
+    ContactInquiry,
     CourseSubject,
+    JobApplication,
     JobOpening,
+    MediaAsset,
     NewsletterSubscriber,
     Service,
+    SiteSettings,
+    StudentRegistration,
     TeamMember,
     Testimonial,
 )
@@ -52,146 +67,122 @@ YOUTUBE_VIDEOS = [
 ]
 
 
+def _send_email_safe(subject, message, recipient_list):
+    try:
+        send_mail(
+            subject=subject,
+            message=message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=recipient_list,
+            fail_silently=True,
+        )
+    except Exception:
+        pass
+
+
+def _get_site_settings():
+    obj, _ = SiteSettings.objects.get_or_create(pk=1)
+    return obj
+
+
 def home(request):
-    services = Service.objects.all()[:3]
+    site = _get_site_settings()
+    services = Service.objects.all()
     team_members = TeamMember.objects.filter(is_active=True)[:4]
-    blogs = BlogPost.objects.all()[:3]
+    courses = CourseSubject.objects.exclude(category="academic")
+    openings = JobOpening.objects.filter(status="Published", is_active=True)
+    blogs = BlogPost.objects.filter(is_published=True)
     testimonials = Testimonial.objects.all()[:4]
-    newsletter_form = NewsletterForm()
+    media_videos = MediaAsset.objects.filter(file_type="video")
+    media_gallery = MediaAsset.objects.filter(file_type="image", target_section="gallery")
+
     return render(
         request,
-        "core/home.html",
+        "core/spa.html",
         {
+            "site": site,
             "services": services,
             "team_members": team_members,
-            "tieups": TIEUP_COMPANIES[:12],
-            "videos": YOUTUBE_VIDEOS[:3],
-            "blogs": blogs,
-            "testimonials": testimonials,
-            "newsletter_form": newsletter_form,
-        },
-    )
-
-
-def about(request):
-    team_members = TeamMember.objects.filter(is_active=True)
-    testimonials = Testimonial.objects.all()
-    return render(
-        request,
-        "core/about.html",
-        {
-            "team_members": team_members,
-            "testimonials": testimonials,
-        },
-    )
-
-
-def services_list(request):
-    services = Service.objects.all()
-    return render(request, "core/services.html", {"services": services})
-
-
-def service_detail(request, slug):
-    service = get_object_or_404(Service, slug=slug)
-    other_services = Service.objects.exclude(pk=service.pk)
-    return render(
-        request,
-        "core/service_detail.html",
-        {"service": service, "other_services": other_services},
-    )
-
-
-def video_showcase(request):
-    return render(request, "core/video.html", {"videos": YOUTUBE_VIDEOS})
-
-
-def subjects(request):
-    category = request.GET.get("category", "all")
-    courses = CourseSubject.objects.exclude(category="academic")
-    if category != "all":
-        courses = courses.filter(category=category)
-    categories = CourseSubject.CATEGORY_CHOICES
-    return render(
-        request,
-        "core/subjects.html",
-        {
             "courses": courses,
-            "categories": categories,
-            "active_category": category,
-        },
-    )
-
-
-def placement(request):
-    section = request.GET.get("tab", "tieups")
-    openings = JobOpening.objects.filter(is_active=True)
-    return render(
-        request,
-        "core/placement.html",
-        {
+            "categories": CourseSubject.CATEGORY_CHOICES,
             "openings": openings,
             "tieups": TIEUP_COMPANIES,
-            "active_tab": section,
+            "videos": YOUTUBE_VIDEOS,
+            "media_videos": media_videos,
+            "media_gallery": media_gallery,
+            "blogs": blogs,
+            "testimonials": testimonials,
+            "contact_form": ContactInquiryForm(),
+            "register_form": StudentRegistrationForm(),
+            "newsletter_form": NewsletterForm(),
         },
     )
 
 
-def careers(request):
-    openings = JobOpening.objects.filter(is_active=True, is_placement_tieup=False)
-    return render(request, "core/careers.html", {"openings": openings})
+@require_POST
+def api_register(request):
+    form = StudentRegistrationForm(request.POST)
+    if form.is_valid():
+        reg = form.save()
+        _send_email_safe(
+            subject=f"Welcome to Zestech Inc — Registration Confirmed ({reg.course_or_service})",
+            message=(
+                f"Hello {reg.full_name},\n\n"
+                f"Thank you for registering with Zestech Inc for '{reg.course_or_service}'.\n"
+                f"Our team will contact you shortly on {reg.phone}.\n\n"
+                f"Best regards,\nZestech Inc (Initiative by Jayy Parmar)\n"
+                f"Rajkot, Gujarat | +91 98242 18109"
+            ),
+            recipient_list=[reg.email],
+        )
+        _send_email_safe(
+            subject=f"New Registration: {reg.full_name} ({reg.course_or_service})",
+            message=f"Name: {reg.full_name}\nEmail: {reg.email}\nPhone: {reg.phone}\nCourse/Service: {reg.course_or_service}\nCity: {reg.city}",
+            recipient_list=[settings.ADMIN_ALERT_EMAIL],
+        )
+        return JsonResponse({"ok": True, "message": "Registration successful! A confirmation email has been sent to you."})
+    return JsonResponse({"ok": False, "message": "Please fill all required fields with valid details."}, status=400)
 
 
-def register(request):
-    if request.method == "POST":
-        form = StudentRegistrationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(
-                request,
-                "Thank you for registering with Zestech Inc! Our team will contact you shortly.",
-            )
-            return redirect("register")
-    else:
-        initial = {}
-        if request.GET.get("course"):
-            initial["course_or_service"] = request.GET.get("course")
-        form = StudentRegistrationForm(initial=initial)
-    return render(request, "core/register.html", {"form": form})
+@require_POST
+def api_contact(request):
+    form = ContactInquiryForm(request.POST)
+    if form.is_valid():
+        inq = form.save()
+        _send_email_safe(
+            subject=f"New Contact Enquiry: {inq.subject}",
+            message=f"From: {inq.name} ({inq.email}, {inq.phone})\n\n{inq.message}",
+            recipient_list=[settings.ADMIN_ALERT_EMAIL],
+        )
+        return JsonResponse({"ok": True, "message": "Thank you! Your message has been sent to Zestech Inc."})
+    return JsonResponse({"ok": False, "message": "Please check your form details and try again."}, status=400)
 
 
-def contact(request):
-    if request.method == "POST":
-        form = ContactInquiryForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(
-                request,
-                "Your message has been sent! We will get back to you within 24 hours.",
-            )
-            return redirect("contact")
-    else:
-        form = ContactInquiryForm()
-    return render(request, "core/contact.html", {"form": form})
-
-
-def blog_list(request):
-    posts = BlogPost.objects.all()
-    return render(request, "core/blog.html", {"posts": posts})
-
-
-def blog_detail(request, slug):
-    post = get_object_or_404(BlogPost, slug=slug)
-    recent_posts = BlogPost.objects.exclude(pk=post.pk)[:3]
-    return render(
-        request,
-        "core/blog_detail.html",
-        {"post": post, "recent_posts": recent_posts},
+@require_POST
+def api_apply(request):
+    opp_id = request.POST.get("opportunity_id")
+    name = request.POST.get("applicant_name", "").strip()
+    email = request.POST.get("email", "").strip()
+    phone = request.POST.get("phone", "").strip()
+    resume_url = request.POST.get("resume_url", "").strip()
+    cover_note = request.POST.get("cover_note", "").strip()
+    if not (name and email and phone):
+        return JsonResponse({"ok": False, "message": "Name, email, and phone are required."}, status=400)
+    opp = JobOpening.objects.filter(pk=opp_id).first() if opp_id else None
+    app = JobApplication.objects.create(
+        opportunity=opp,
+        applicant_name=name,
+        email=email,
+        phone=phone,
+        resume_url=resume_url,
+        cover_note=cover_note,
     )
-
-
-def gallery(request):
-    team_members = TeamMember.objects.filter(is_active=True)[:4]
-    return render(request, "core/gallery.html", {"team_members": team_members, "tieups": TIEUP_COMPANIES})
+    _send_email_safe(
+        subject=f"Application Received: {opp.title if opp else 'Zestech Inc'}",
+        message=f"Hi {name},\n\nWe have received your application. Our HR team will review it and contact you soon.\n\nZestech Inc",
+        recipient_list=[email],
+    )
+    return JsonResponse({"ok": True, "message": f"Application submitted for {opp.title if opp else 'Zestech Inc'}!"})
 
 
 @require_POST
@@ -200,17 +191,295 @@ def newsletter_subscribe(request):
     if form.is_valid():
         email = form.cleaned_data["email"]
         NewsletterSubscriber.objects.get_or_create(email=email)
-        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-            return JsonResponse({"ok": True, "message": "Subscribed successfully!"})
-        messages.success(request, "Subscribed to Zestech Inc updates!")
+        return JsonResponse({"ok": True, "message": "Subscribed successfully!"})
+    email = request.POST.get("email", "").strip()
+    if email and NewsletterSubscriber.objects.filter(email=email).exists():
+        return JsonResponse({"ok": True, "message": "You are already subscribed!"})
+    return JsonResponse({"ok": False, "message": "Please enter a valid email address."}, status=400)
+
+
+@require_POST
+def api_chatbot(request):
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+        q = data.get("message", "").lower().strip()
+    except Exception:
+        q = request.POST.get("message", "").lower().strip()
+
+    if not q:
+        return JsonResponse({"reply": "Hello! Ask me anything about Zestech Inc's services, courses, placements, tie-ups, or contact details."})
+
+    if any(k in q for k in ["hi", "hello", "hey", "namaste"]):
+        reply = "Hello! Welcome to Zestech Inc (Initiative by Jayy Parmar). How can I help you today? You can ask about our Software/Web/App services, IT & Business courses, Placements, or Contact details."
+    elif any(k in q for k in ["course", "subject", "java", "python", "net", "sql", "ai", "ml", "c++", "business"]):
+        reply = "We offer practical training in Microsoft .NET (ASP, C#, VB, ADO), Database (DBMS, SQL Server, MySQL), Core & Advanced Java, C/C++/XML, AI & Machine Learning, and Business Courses (IT, Finance, Interview Facing Techniques & Entrepreneurship). Click 'Registration' in the menu to enroll!"
+    elif any(k in q for k in ["service", "app", "web", "software", "remote", "hire"]):
+        reply = "Zestech Inc provides Application Development (Android/iOS/Cross-Platform), Web Development, Custom Software Development, and Hire Remote Developer services. Would you like to submit an enquiry in 'Contact Us'?"
+    elif any(k in q for k in ["placement", "tie", "company", "job", "career", "internship"]):
+        reply = "We have 17+ Company Tie-Ups including Orange Exim Pvt. Ltd., Anish Infotech, MR Enterprise, JD's Eye Care, Urban Money, V-Trans, and more. Check the 'Placement' and 'Careers' sections for current openings!"
+    elif any(k in q for k in ["contact", "phone", "call", "email", "address", "rajkot", "location"]):
+        reply = "Address: 93, Panchvati Park Society, Nr. Panchvati Hall, Street No-3, Behind Shreenathji Tower, Rajkot - 360001, Gujarat. Call: +91 98242 18109 / +91 63533 77895. Email: jayyparmar@zestechinc.com."
+    elif any(k in q for k in ["team", "jayy", "founder", "owner"]):
+        reply = "Zestech Inc is founded by Jayy Parmar, alongside Harsh Mehta, Vishvjeet Sinh, and Vipul Shingala."
     else:
-        email = request.POST.get("email", "").strip()
-        if email and NewsletterSubscriber.objects.filter(email=email).exists():
-            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-                return JsonResponse({"ok": True, "message": "You are already subscribed!"})
-            messages.info(request, "You are already subscribed to Zestech Inc updates.")
-        else:
-            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-                return JsonResponse({"ok": False, "message": "Please enter a valid email address."}, status=400)
-            messages.error(request, "Please enter a valid email address.")
-    return redirect(request.META.get("HTTP_REFERER", "home"))
+        reply = "Thanks for your question! For detailed assistance, you can explore our Services, Subject, Placement, and Careers tabs, or send us a message in 'Contact Us' (+91 98242 18109)."
+
+    return JsonResponse({"reply": reply})
+
+
+# ---------------- HIDDEN ADMIN PANEL (15-SECTION CMS) ----------------
+
+def _is_staff(user):
+    return user.is_authenticated and user.is_staff
+
+
+def admin_panel_login(request):
+    if request.user.is_authenticated and request.user.is_staff:
+        return redirect("admin_panel")
+    error = None
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        user = authenticate(request, username=username, password=password)
+        if user is not None and user.is_staff:
+            login(request, user)
+            ActivityLog.objects.create(admin_user=user.username, action="Logged In", target="Admin Dashboard")
+            _send_email_safe(
+                subject=f"Zestech Inc Admin Login Alert: {user.username}",
+                message=f"Admin user '{user.username}' just logged into the Zestech Inc CMS Dashboard.",
+                recipient_list=[settings.ADMIN_ALERT_EMAIL],
+            )
+            return redirect("admin_panel")
+        error = "Invalid staff credentials."
+    return render(request, "core/admin_login.html", {"error": error})
+
+
+def admin_panel_logout(request):
+    if request.user.is_authenticated:
+        ActivityLog.objects.create(admin_user=request.user.username, action="Logged Out", target="Admin Dashboard")
+    logout(request)
+    return redirect("admin_panel_login")
+
+
+@login_required(login_url="admin_panel_login")
+@user_passes_test(_is_staff, login_url="admin_panel_login")
+def admin_panel(request):
+    site = _get_site_settings()
+    section = request.GET.get("section", "overview")
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        user_name = request.user.username
+
+        if action == "save_homepage":
+            site.hero_badge = request.POST.get("hero_badge", site.hero_badge)
+            site.hero_title = request.POST.get("hero_title", site.hero_title)
+            site.hero_subtitle = request.POST.get("hero_subtitle", site.hero_subtitle)
+            site.hero_cta_text = request.POST.get("hero_cta_text", site.hero_cta_text)
+            site.save()
+            ActivityLog.objects.create(admin_user=user_name, action="Updated", target="Homepage Hero")
+            messages.success(request, "Homepage updated!")
+            return redirect("/admin-panel/?section=homepage")
+
+        elif action == "save_about":
+            site.about_title = request.POST.get("about_title", site.about_title)
+            site.about_description = request.POST.get("about_description", site.about_description)
+            site.about_mission = request.POST.get("about_mission", site.about_mission)
+            site.about_vision = request.POST.get("about_vision", site.about_vision)
+            site.save()
+            ActivityLog.objects.create(admin_user=user_name, action="Updated", target="About Company")
+            messages.success(request, "About Company updated!")
+            return redirect("/admin-panel/?section=about")
+
+        elif action == "add_service":
+            title = request.POST.get("title", "").strip()
+            if title:
+                Service.objects.create(
+                    title=title,
+                    slug=slugify(title),
+                    tagline=request.POST.get("tagline", ""),
+                    description=request.POST.get("description", ""),
+                    highlights=request.POST.get("highlights", ""),
+                )
+                ActivityLog.objects.create(admin_user=user_name, action="Added", target=f"Service: {title}")
+                messages.success(request, "Service added!")
+            return redirect("/admin-panel/?section=services")
+
+        elif action == "delete_service":
+            svc = Service.objects.filter(pk=request.POST.get("id")).first()
+            if svc:
+                ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Service: {svc.title}")
+                svc.delete()
+            return redirect("/admin-panel/?section=services")
+
+        elif action == "add_team":
+            name = request.POST.get("name", "").strip()
+            if name:
+                TeamMember.objects.create(
+                    name=name,
+                    role=request.POST.get("role", "Team Member"),
+                    bio=request.POST.get("bio", ""),
+                    photo=request.FILES.get("photo"),
+                    display_order=int(request.POST.get("display_order") or 5),
+                )
+                ActivityLog.objects.create(admin_user=user_name, action="Added", target=f"Team Member: {name}")
+                messages.success(request, "Team member added!")
+            return redirect("/admin-panel/?section=team")
+
+        elif action == "delete_team":
+            tm = TeamMember.objects.filter(pk=request.POST.get("id")).first()
+            if tm:
+                ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Team Member: {tm.name}")
+                tm.delete()
+            return redirect("/admin-panel/?section=team")
+
+        elif action == "save_opportunity":
+            opp_id = request.POST.get("id")
+            data = {
+                "title": request.POST.get("title", ""),
+                "category": request.POST.get("category", "Internship"),
+                "department": request.POST.get("department", "IT"),
+                "company": request.POST.get("company", "Zestech Inc"),
+                "location": request.POST.get("location", "Ahmedabad"),
+                "job_type": request.POST.get("job_type", "Full Time"),
+                "experience": request.POST.get("experience", "Fresher"),
+                "skills": request.POST.get("skills", ""),
+                "description": request.POST.get("description", ""),
+                "responsibilities": request.POST.get("responsibilities", ""),
+                "requirements": request.POST.get("requirements", ""),
+                "last_date": request.POST.get("last_date") or None,
+                "pdf_url": request.POST.get("pdf_url", ""),
+                "video_url": request.POST.get("video_url", ""),
+                "status": request.POST.get("status", "Published"),
+            }
+            if opp_id:
+                JobOpening.objects.filter(pk=opp_id).update(**data)
+                ActivityLog.objects.create(admin_user=user_name, action="Updated", target=f"Opportunity: {data['title']}")
+            else:
+                JobOpening.objects.create(**data)
+                ActivityLog.objects.create(admin_user=user_name, action="Created", target=f"Opportunity: {data['title']}")
+            messages.success(request, "Opportunity saved!")
+            return redirect("/admin-panel/?section=careers")
+
+        elif action == "toggle_opportunity":
+            opp = JobOpening.objects.filter(pk=request.POST.get("id")).first()
+            if opp:
+                opp.status = "Draft" if opp.status == "Published" else "Published"
+                opp.save()
+                ActivityLog.objects.create(admin_user=user_name, action=f"Set {opp.status}", target=f"Opportunity: {opp.title}")
+            return redirect("/admin-panel/?section=careers")
+
+        elif action == "delete_opportunity":
+            opp = JobOpening.objects.filter(pk=request.POST.get("id")).first()
+            if opp:
+                ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Opportunity: {opp.title}")
+                opp.delete()
+            return redirect("/admin-panel/?section=careers")
+
+        elif action == "add_media":
+            title = request.POST.get("title", "").strip()
+            if title:
+                MediaAsset.objects.create(
+                    title=title,
+                    file_type=request.POST.get("file_type", "image"),
+                    file=request.FILES.get("file"),
+                    external_url=request.POST.get("external_url", ""),
+                    target_section=request.POST.get("target_section", "gallery"),
+                )
+                ActivityLog.objects.create(admin_user=user_name, action="Uploaded", target=f"Media: {title}")
+                messages.success(request, "Media uploaded!")
+            return redirect("/admin-panel/?section=media")
+
+        elif action == "delete_media":
+            m = MediaAsset.objects.filter(pk=request.POST.get("id")).first()
+            if m:
+                ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Media: {m.title}")
+                m.delete()
+            return redirect("/admin-panel/?section=media")
+
+        elif action == "add_news":
+            title = request.POST.get("title", "").strip()
+            if title:
+                BlogPost.objects.create(
+                    title=title,
+                    slug=slugify(title),
+                    category=request.POST.get("category", "Latest News"),
+                    author=user_name,
+                    published_date=date.today(),
+                    summary=request.POST.get("summary", ""),
+                    content=request.POST.get("content", ""),
+                    is_published=True,
+                )
+                ActivityLog.objects.create(admin_user=user_name, action="Published", target=f"News: {title}")
+                messages.success(request, "News update published!")
+            return redirect("/admin-panel/?section=news")
+
+        elif action == "delete_news":
+            b = BlogPost.objects.filter(pk=request.POST.get("id")).first()
+            if b:
+                ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"News: {b.title}")
+                b.delete()
+            return redirect("/admin-panel/?section=news")
+
+        elif action == "update_application_status":
+            app = JobApplication.objects.filter(pk=request.POST.get("id")).first()
+            if app:
+                app.status = request.POST.get("status", app.status)
+                app.save()
+                ActivityLog.objects.create(admin_user=user_name, action="Updated Status", target=f"Application: {app.applicant_name}")
+            return redirect("/admin-panel/?section=applications")
+
+        elif action == "save_seo":
+            site.seo_title = request.POST.get("seo_title", site.seo_title)
+            site.seo_description = request.POST.get("seo_description", site.seo_description)
+            site.save()
+            ActivityLog.objects.create(admin_user=user_name, action="Updated", target="SEO Settings")
+            messages.success(request, "SEO settings saved!")
+            return redirect("/admin-panel/?section=seo")
+
+        elif action == "save_settings":
+            site.phone_primary = request.POST.get("phone_primary", site.phone_primary)
+            site.phone_secondary = request.POST.get("phone_secondary", site.phone_secondary)
+            site.email_primary = request.POST.get("email_primary", site.email_primary)
+            site.address = request.POST.get("address", site.address)
+            site.footer_text = request.POST.get("footer_text", site.footer_text)
+            site.save()
+            ActivityLog.objects.create(admin_user=user_name, action="Updated", target="Website Settings")
+            messages.success(request, "Website settings saved!")
+            return redirect("/admin-panel/?section=settings")
+
+        elif action == "add_staff":
+            uname = request.POST.get("username", "").strip()
+            pwd = request.POST.get("password", "").strip()
+            email = request.POST.get("email", "").strip()
+            if uname and pwd and not User.objects.filter(username=uname).exists():
+                User.objects.create_user(username=uname, password=pwd, email=email, is_staff=True)
+                ActivityLog.objects.create(admin_user=user_name, action="Created Staff", target=uname)
+                messages.success(request, f"Staff user '{uname}' created!")
+            return redirect("/admin-panel/?section=staff")
+
+    context = {
+        "site": site,
+        "section": section,
+        "total_opportunities": JobOpening.objects.count(),
+        "active_opportunities": JobOpening.objects.filter(status="Published").count(),
+        "total_applications": JobApplication.objects.count(),
+        "new_enquiries": ContactInquiry.objects.count(),
+        "total_media": MediaAsset.objects.count(),
+        "published_updates": BlogPost.objects.filter(is_published=True).count(),
+        "recent_applications": JobApplication.objects.all()[:5],
+        "recent_media": MediaAsset.objects.all()[:5],
+        "recent_logs": ActivityLog.objects.all()[:8],
+        "services": Service.objects.all(),
+        "team_members": TeamMember.objects.all(),
+        "opportunities": JobOpening.objects.all(),
+        "media_assets": MediaAsset.objects.all(),
+        "blogs": BlogPost.objects.all(),
+        "applications": JobApplication.objects.all(),
+        "enquiries": ContactInquiry.objects.all(),
+        "registrations": StudentRegistration.objects.all(),
+        "subscribers": NewsletterSubscriber.objects.all(),
+        "staff_users": User.objects.filter(is_staff=True),
+        "logs": ActivityLog.objects.all()[:50],
+    }
+    return render(request, "core/admin_dashboard.html", context)
