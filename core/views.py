@@ -1,4 +1,5 @@
 import json
+import random
 from datetime import date
 
 from django.conf import settings
@@ -237,21 +238,42 @@ def admin_panel_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect("admin_panel")
     error = None
+    otp_step = bool(request.session.get("pending_admin_otp"))
     if request.method == "POST":
-        username = request.POST.get("username", "").strip()
-        password = request.POST.get("password", "")
-        user = authenticate(request, username=username, password=password)
-        if user is not None and user.is_staff:
-            login(request, user)
-            ActivityLog.objects.create(admin_user=user.username, action="Logged In", target="Admin Dashboard")
-            _send_email_safe(
-                subject=f"Zestech Inc Admin Login Alert: {user.username}",
-                message=f"Admin user '{user.username}' just logged into the Zestech Inc CMS Dashboard.",
-                recipient_list=[settings.ADMIN_ALERT_EMAIL],
-            )
-            return redirect("admin_panel")
-        error = "Invalid staff credentials."
-    return render(request, "core/admin_login.html", {"error": error})
+        if request.POST.get("step") == "verify_otp":
+            entered_otp = request.POST.get("otp", "").strip()
+            expected_otp = request.session.get("pending_admin_otp")
+            uid = request.session.get("pending_admin_uid")
+            if expected_otp and entered_otp == expected_otp and uid:
+                user = User.objects.filter(pk=uid, is_staff=True).first()
+                if user:
+                    request.session.pop("pending_admin_otp", None)
+                    request.session.pop("pending_admin_uid", None)
+                    login(request, user)
+                    ActivityLog.objects.create(admin_user=user.username, action="Logged In (OTP Verified)", target="Admin Dashboard")
+                    return redirect("admin_panel")
+            error = "Invalid OTP. Please try again."
+            otp_step = True
+        else:
+            username = request.POST.get("username", "").strip()
+            password = request.POST.get("password", "")
+            user = authenticate(request, username=username, password=password)
+            if user is not None and user.is_staff:
+                otp = f"{random.randint(100000, 999999)}"
+                request.session["pending_admin_otp"] = otp
+                request.session["pending_admin_uid"] = user.pk
+                recipients = [settings.ADMIN_ALERT_EMAIL]
+                if user.email and user.email not in recipients:
+                    recipients.append(user.email)
+                _send_email_safe(
+                    subject=f"Zestech Inc Admin Login OTP: {otp}",
+                    message=f"Hello {user.username},\n\nYour Admin Dashboard login OTP is: {otp}\n\nIf this wasn't you, please ignore this email.",
+                    recipient_list=recipients,
+                )
+                otp_step = True
+            else:
+                error = "Invalid staff credentials."
+    return render(request, "core/admin_login.html", {"error": error, "otp_step": otp_step})
 
 
 def admin_panel_logout(request):

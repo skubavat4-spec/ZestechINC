@@ -58,7 +58,11 @@ class ZestechSPATests(TestCase):
 
     def test_admin_panel_login_and_dashboard(self):
         res = self.client.post(reverse("admin_panel_login"), {"username": "staffadmin", "password": "TestPassword123!"})
-        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.status_code, 200)
+        otp = self.client.session.get("pending_admin_otp")
+        self.assertIsNotNone(otp)
+        verify = self.client.post(reverse("admin_panel_login"), {"step": "verify_otp", "otp": otp})
+        self.assertEqual(verify.status_code, 302)
         dash = self.client.get(reverse("admin_panel"))
         self.assertEqual(dash.status_code, 200)
         self.assertContains(dash, "01. Dashboard Overview")

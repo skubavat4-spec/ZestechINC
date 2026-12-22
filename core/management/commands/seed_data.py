@@ -1,4 +1,5 @@
 from datetime import date
+from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from core.models import BlogPost, CourseSubject, JobOpening, Service, SiteSettings, TeamMember, Testimonial
 
@@ -8,6 +9,15 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         SiteSettings.objects.get_or_create(pk=1)
+        admin_user, _ = User.objects.get_or_create(
+            username="Jayy Parmar",
+            defaults={"email": "jayyparmar@zestechinc.com", "is_staff": True, "is_superuser": True},
+        )
+        admin_user.email = "jayyparmar@zestechinc.com"
+        admin_user.is_staff = True
+        admin_user.is_superuser = True
+        admin_user.set_password("zestech-inc@2026")
+        admin_user.save()
         # Remove any school/board classes
         CourseSubject.objects.filter(category="academic").delete()
 
