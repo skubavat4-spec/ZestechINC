@@ -69,16 +69,19 @@ YOUTUBE_VIDEOS = [
 
 
 def _send_email_safe(subject, message, recipient_list):
+    if not (settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD):
+        return False, "Email server not configured (missing EMAIL_HOST_USER / EMAIL_HOST_PASSWORD)."
     try:
         send_mail(
             subject=subject,
             message=message,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=recipient_list,
-            fail_silently=True,
+            fail_silently=False,
         )
-    except Exception:
-        pass
+        return True, ""
+    except Exception as e:
+        return False, str(e)
 
 
 def _get_site_settings():
