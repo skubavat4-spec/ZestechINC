@@ -122,27 +122,51 @@ def home(request):
 
 @require_POST
 def api_register(request):
+    if request.POST.get("step") == "verify_otp":
+        entered_otp = request.POST.get("otp", "").strip()
+        expected_otp = request.session.get("pending_reg_otp")
+        pending_data = request.session.get("pending_reg_data")
+        if expected_otp and entered_otp == expected_otp and pending_data:
+            form = StudentRegistrationForm(pending_data)
+            if form.is_valid():
+                reg = form.save()
+                request.session.pop("pending_reg_otp", None)
+                request.session.pop("pending_reg_data", None)
+                _send_email_safe(
+                    subject=f"Welcome to Zestech Inc — Registration Confirmed ({reg.course_or_service})",
+                    message=(
+                        f"Hello {reg.full_name},\n\n"
+                        f"Your email OTP is verified and your registration with Zestech Inc for '{reg.course_or_service}' is confirmed!\n"
+                        f"Our team will contact you shortly on {reg.phone}.\n\n"
+                        f"Best regards,\nZestech Inc (Initiative by Jayy Parmar)\nRajkot, Gujarat | +91 98242 18109"
+                    ),
+                    recipient_list=[reg.email],
+                )
+                _send_email_safe(
+                    subject=f"New Verified Registration: {reg.full_name} ({reg.course_or_service})",
+                    message=f"Name: {reg.full_name}\nEmail: {reg.email}\nPhone: {reg.phone}\nCourse/Service: {reg.course_or_service}\nCity: {reg.city}",
+                    recipient_list=["jayyparmar@zestechinc.com"],
+                )
+                return JsonResponse({"ok": True, "verified": True, "message": "OTP verified! Registration completed & confirmation email sent."})
+        return JsonResponse({"ok": False, "message": "Invalid OTP. Please check your email and try again."}, status=400)
+
     form = StudentRegistrationForm(request.POST)
     if form.is_valid():
-        reg = form.save()
+        otp = f"{random.randint(100000, 999999)}"
+        request.session["pending_reg_otp"] = otp
+        request.session["pending_reg_data"] = form.cleaned_data
         _send_email_safe(
-            subject=f"Welcome to Zestech Inc — Registration Confirmed ({reg.course_or_service})",
+            subject="Zestech Inc — Registration Email Verification OTP",
             message=(
-                f"Hello {reg.full_name},\n\n"
-                f"Thank you for registering with Zestech Inc for '{reg.course_or_service}'.\n"
-                f"Our team will contact you shortly on {reg.phone}.\n\n"
-                f"Best regards,\nZestech Inc (Initiative by Jayy Parmar)\n"
-                f"Rajkot, Gujarat | +91 98242 18109"
+                f"Hello {form.cleaned_data['full_name']},\n\n"
+                f"Your 6-digit OTP to complete registration at Zestech Inc is: {otp}\n\n"
+                f"Please enter this OTP on the registration form."
             ),
-            recipient_list=[reg.email],
+            recipient_list=[form.cleaned_data["email"]],
         )
-        _send_email_safe(
-            subject=f"New Registration: {reg.full_name} ({reg.course_or_service})",
-            message=f"Name: {reg.full_name}\nEmail: {reg.email}\nPhone: {reg.phone}\nCourse/Service: {reg.course_or_service}\nCity: {reg.city}",
-            recipient_list=[settings.ADMIN_ALERT_EMAIL],
-        )
-        return JsonResponse({"ok": True, "message": "Registration successful! A confirmation email has been sent to you."})
-    return JsonResponse({"ok": False, "message": "Please fill all required fields with valid details."}, status=400)
+        return JsonResponse({"ok": True, "otp_required": True, "message": f"6-digit OTP sent to {form.cleaned_data['email']}. Please enter it below to complete registration."})
+    err_msg = " ".join([" ".join(v) for v in form.errors.values()]) or "Please fill all required fields with valid details."
+    return JsonResponse({"ok": False, "message": err_msg}, status=400)
 
 
 @require_POST
@@ -262,7 +286,9 @@ def admin_panel_login(request):
                 otp = f"{random.randint(100000, 999999)}"
                 request.session["pending_admin_otp"] = otp
                 request.session["pending_admin_uid"] = user.pk
-                recipients = [settings.ADMIN_ALERT_EMAIL]
+                recipients = ["jayyparmar@zestechinc.com"]
+                if settings.ADMIN_ALERT_EMAIL and settings.ADMIN_ALERT_EMAIL not in recipients:
+                    recipients.append(settings.ADMIN_ALERT_EMAIL)
                 if user.email and user.email not in recipients:
                     recipients.append(user.email)
                 _send_email_safe(

@@ -37,6 +37,10 @@ class ZestechSPATests(TestCase):
             "course_or_service": "Core & Advanced Java", "city": "Rajkot",
         })
         self.assertEqual(r1.status_code, 200)
+        self.assertTrue(r1.json().get("otp_required"))
+        reg_otp = self.client.session.get("pending_reg_otp")
+        r1_verify = self.client.post(reverse("api_register"), {"step": "verify_otp", "otp": reg_otp})
+        self.assertEqual(r1_verify.status_code, 200)
         self.assertEqual(StudentRegistration.objects.count(), 1)
 
         r2 = self.client.post(reverse("api_contact"), {

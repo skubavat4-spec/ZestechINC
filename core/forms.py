@@ -40,11 +40,24 @@ class StudentRegistrationForm(forms.ModelForm):
         widgets = {
             "full_name": forms.TextInput(attrs={"placeholder": "Full name", "class": "form-input"}),
             "email": forms.EmailInput(attrs={"placeholder": "Email address", "class": "form-input"}),
-            "phone": forms.TextInput(attrs={"placeholder": "Mobile number", "class": "form-input"}),
-            "education": forms.TextInput(attrs={"placeholder": "e.g., B.Tech / BCA / 12th Science", "class": "form-input"}),
+            "phone": forms.TextInput(attrs={
+                "placeholder": "10-digit mobile number (digits only)",
+                "class": "form-input",
+                "inputmode": "numeric",
+                "pattern": "[0-9]{10}",
+                "maxlength": "10",
+                "oninput": "this.value = this.value.replace(/[^0-9]/g, '')",
+            }),
+            "education": forms.TextInput(attrs={"placeholder": "e.g., B.Tech / BCA", "class": "form-input"}),
             "city": forms.TextInput(attrs={"placeholder": "Rajkot", "class": "form-input"}),
             "notes": forms.Textarea(attrs={"rows": 3, "placeholder": "Preferred batch timing or project details (optional)", "class": "form-input"}),
         }
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get("phone", "").strip()
+        if not phone.isdigit() or len(phone) != 10:
+            raise forms.ValidationError("Please enter a valid 10-digit mobile number (digits 0-9 only).")
+        return phone
 
 
 class NewsletterForm(forms.ModelForm):

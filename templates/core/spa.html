@@ -511,8 +511,18 @@
               {% for field in register_form %}
               <div class="form-group"><label>{{ field.label }}</label>{{ field }}</div>
               {% endfor %}
-              <button type="submit" class="btn btn-primary" style="width:100%;">Submit Registration</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Send OTP &amp; Register</button>
               <p id="registerMsg" style="margin-top:0.75rem; font-weight:600;"></p>
+            </form>
+            <form id="registerOtpForm" action="{% url 'api_register' %}" method="post" style="display:none; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+              {% csrf_token %}
+              <input type="hidden" name="step" value="verify_otp">
+              <div class="form-group">
+                <label>Enter 6-Digit Email OTP</label>
+                <input type="text" name="otp" class="form-input" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Enter 6-digit OTP" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Verify OTP &amp; Complete Registration</button>
+              <p id="registerOtpMsg" style="margin-top:0.75rem; font-weight:600;"></p>
             </form>
           </div>
           <div class="card">
@@ -677,7 +687,37 @@
         if (data.ok) f.reset();
       });
     }
-    wireAjaxForm('registerForm', 'registerMsg');
+    // Registration with Email OTP
+    const regForm = document.getElementById('registerForm');
+    const regMsg = document.getElementById('registerMsg');
+    const regOtpForm = document.getElementById('registerOtpForm');
+    const regOtpMsg = document.getElementById('registerOtpMsg');
+    if (regForm) {
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch(regForm.action, { method: 'POST', body: new FormData(regForm) });
+        const data = await res.json();
+        regMsg.textContent = data.message;
+        regMsg.style.color = data.ok ? '#059669' : '#dc2626';
+        if (data.otp_required && regOtpForm) {
+          regOtpForm.style.display = 'block';
+        }
+      });
+    }
+    if (regOtpForm) {
+      regOtpForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch(regOtpForm.action, { method: 'POST', body: new FormData(regOtpForm) });
+        const data = await res.json();
+        regOtpMsg.textContent = data.message;
+        regOtpMsg.style.color = data.ok ? '#059669' : '#dc2626';
+        if (data.verified) {
+          regForm.reset();
+          regOtpForm.reset();
+          regOtpForm.style.display = 'none';
+        }
+      });
+    }
     wireAjaxForm('contactForm', 'contactMsg');
     wireAjaxForm('applyForm', 'applyMsg');
 
