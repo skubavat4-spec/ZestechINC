@@ -46,7 +46,7 @@ class StudentRegistrationForm(forms.ModelForm):
                 "inputmode": "numeric",
                 "pattern": "[0-9]{10}",
                 "maxlength": "10",
-                "oninput": "this.value = this.value.replace(/[^0-9]/g, '')",
+                "oninput": "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)",
             }),
             "education": forms.TextInput(attrs={"placeholder": "e.g., B.Tech / BCA", "class": "form-input"}),
             "city": forms.TextInput(attrs={"placeholder": "Rajkot", "class": "form-input"}),

@@ -797,6 +797,8 @@
           regForm.reset();
           regOtpForm.reset();
           regOtpForm.style.display = 'none';
+          regMsg.textContent = 'Registration Successful! ' + data.message;
+          regMsg.style.color = '#059669';
         }
       });
     }
