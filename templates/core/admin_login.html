@@ -17,15 +17,20 @@
     </div>
     {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
     {% if otp_step %}
-      <div class="alert alert-info py-2 small">An OTP has been sent to the registered admin email.</div>
+      <div class="alert alert-info py-2 small">An OTP has been sent to <strong>jayygroup@gmail.com</strong> (valid for 40 seconds, max 3 attempts).</div>
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="step" value="verify_otp">
         <div class="mb-3">
           <label class="form-label fw-semibold">6-Digit OTP</label>
-          <input type="text" name="otp" class="form-control text-center fw-bold" maxlength="6" placeholder="123456" required autofocus>
+          <input type="text" name="otp" class="form-control text-center fw-bold" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="123456" required autofocus>
         </div>
-        <button type="submit" class="btn w-100 text-white fw-semibold" style="background:#f97316;">Verify OTP &amp; Sign In</button>
+        <button type="submit" class="btn w-100 text-white fw-semibold mb-2" style="background:#f97316;">Verify OTP &amp; Sign In</button>
+      </form>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="step" value="resend_otp">
+        <button type="submit" class="btn btn-outline-secondary w-100 btn-sm">Resend OTP</button>
       </form>
     {% else %}
       <form method="post">

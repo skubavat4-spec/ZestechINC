@@ -569,10 +569,13 @@
               {% csrf_token %}
               <input type="hidden" name="step" value="verify_otp">
               <div class="form-group">
-                <label>Enter 6-Digit Email OTP</label>
-                <input type="text" name="otp" class="form-input" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Enter 6-digit OTP" required>
+                <label>Enter 6-Digit Email OTP <span id="regOtpTimer" style="color:var(--primary); font-weight:700;">(40s)</span></label>
+                <input type="text" name="otp" id="regOtpInput" class="form-input" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Enter 6-digit OTP" required>
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%;">Verify OTP &amp; Complete Registration</button>
+              <div style="display:flex; gap:0.65rem;">
+                <button type="submit" id="regVerifyBtn" class="btn btn-primary" style="flex:1;">Verify OTP &amp; Complete</button>
+                <button type="button" id="regResendBtn" class="btn btn-outline" onclick="resendRegOtp()">Resend OTP</button>
+              </div>
               <p id="registerOtpMsg" style="margin-top:0.75rem; font-weight:600;"></p>
             </form>
           </div>
@@ -738,11 +741,37 @@
         if (data.ok) f.reset();
       });
     }
-    // Registration with Email OTP
+    // Registration with 40s Email OTP & 3-attempt limit
     const regForm = document.getElementById('registerForm');
     const regMsg = document.getElementById('registerMsg');
     const regOtpForm = document.getElementById('registerOtpForm');
     const regOtpMsg = document.getElementById('registerOtpMsg');
+    const regOtpTimer = document.getElementById('regOtpTimer');
+    let regCountdown = null;
+    function startRegTimer() {
+      clearInterval(regCountdown);
+      let sec = 40;
+      if (regOtpTimer) regOtpTimer.textContent = `(${sec}s)`;
+      regCountdown = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) {
+          clearInterval(regCountdown);
+          if (regOtpTimer) regOtpTimer.textContent = '(Expired)';
+        } else if (regOtpTimer) {
+          regOtpTimer.textContent = `(${sec}s)`;
+        }
+      }, 1000);
+    }
+    async function resendRegOtp() {
+      const fd = new FormData();
+      fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+      fd.append('step', 'resend_otp');
+      const res = await fetch('{% url "api_register" %}', { method: 'POST', body: fd });
+      const data = await res.json();
+      regOtpMsg.textContent = data.message;
+      regOtpMsg.style.color = data.ok ? '#059669' : '#dc2626';
+      if (data.ok) startRegTimer();
+    }
     if (regForm) {
       regForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -752,6 +781,7 @@
         regMsg.style.color = data.ok ? '#059669' : '#dc2626';
         if (data.otp_required && regOtpForm) {
           regOtpForm.style.display = 'block';
+          startRegTimer();
         }
       });
     }
@@ -763,6 +793,7 @@
         regOtpMsg.textContent = data.message;
         regOtpMsg.style.color = data.ok ? '#059669' : '#dc2626';
         if (data.verified) {
+          clearInterval(regCountdown);
           regForm.reset();
           regOtpForm.reset();
           regOtpForm.style.display = 'none';

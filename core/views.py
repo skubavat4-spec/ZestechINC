@@ -1,5 +1,6 @@
 import json
 import random
+import time
 from datetime import date
 
 from django.conf import settings
@@ -123,15 +124,45 @@ def home(request):
 
 @require_POST
 def api_register(request):
-    if request.POST.get("step") == "verify_otp":
+    step = request.POST.get("step")
+    if step == "resend_otp":
+        pending_data = request.session.get("pending_reg_data")
+        if not pending_data:
+            return JsonResponse({"ok": False, "message": "Session expired. Please fill the registration form again."}, status=400)
+        otp = f"{random.randint(100000, 999999)}"
+        request.session["pending_reg_otp"] = otp
+        request.session["pending_reg_otp_time"] = time.time()
+        request.session["pending_reg_otp_attempts"] = 0
+        ok, err = _send_email_safe(
+            subject="Zestech Inc — New Registration OTP",
+            message=f"Hello {pending_data['full_name']},\n\nYour new 6-digit OTP is: {otp}\nValid for 40 seconds.",
+            recipient_list=[pending_data["email"]],
+        )
+        if not ok:
+            return JsonResponse({"ok": False, "message": f"Email send failed: {err}"}, status=500)
+        return JsonResponse({"ok": True, "otp_required": True, "message": f"New 6-digit OTP sent to {pending_data['email']} (valid for 40s)."})
+
+    if step == "verify_otp":
         entered_otp = request.POST.get("otp", "").strip()
         expected_otp = request.session.get("pending_reg_otp")
+        otp_time = request.session.get("pending_reg_otp_time", 0)
+        attempts = request.session.get("pending_reg_otp_attempts", 0)
         pending_data = request.session.get("pending_reg_data")
-        if expected_otp and entered_otp == expected_otp and pending_data:
+
+        if not expected_otp or not pending_data:
+            return JsonResponse({"ok": False, "otp_cancelled": True, "message": "No active OTP. Please click Resend OTP."}, status=400)
+
+        if time.time() - otp_time > 40:
+            request.session.pop("pending_reg_otp", None)
+            return JsonResponse({"ok": False, "otp_cancelled": True, "message": "OTP expired (40 seconds limit). Please click Resend OTP."}, status=400)
+
+        if entered_otp == expected_otp:
             form = StudentRegistrationForm(pending_data)
             if form.is_valid():
                 reg = form.save()
                 request.session.pop("pending_reg_otp", None)
+                request.session.pop("pending_reg_otp_time", None)
+                request.session.pop("pending_reg_otp_attempts", None)
                 request.session.pop("pending_reg_data", None)
                 _send_email_safe(
                     subject=f"Welcome to Zestech Inc — Registration Confirmed ({reg.course_or_service})",
@@ -149,25 +180,34 @@ def api_register(request):
                     recipient_list=["jayygroup@gmail.com"],
                 )
                 return JsonResponse({"ok": True, "verified": True, "message": "OTP verified! Registration completed & confirmation email sent."})
-        return JsonResponse({"ok": False, "message": "Invalid OTP. Please check your email and try again."}, status=400)
+
+        attempts += 1
+        request.session["pending_reg_otp_attempts"] = attempts
+        if attempts >= 3:
+            request.session.pop("pending_reg_otp", None)
+            return JsonResponse({"ok": False, "otp_cancelled": True, "message": "3 wrong attempts! OTP cancelled. Please click Resend OTP."}, status=400)
+        return JsonResponse({"ok": False, "message": f"Invalid OTP. {3 - attempts} attempt(s) left."}, status=400)
 
     form = StudentRegistrationForm(request.POST)
     if form.is_valid():
         otp = f"{random.randint(100000, 999999)}"
         request.session["pending_reg_otp"] = otp
+        request.session["pending_reg_otp_time"] = time.time()
+        request.session["pending_reg_otp_attempts"] = 0
         request.session["pending_reg_data"] = form.cleaned_data
         ok, err = _send_email_safe(
             subject="Zestech Inc — Registration Email Verification OTP",
             message=(
                 f"Hello {form.cleaned_data['full_name']},\n\n"
-                f"Your 6-digit OTP to complete registration at Zestech Inc is: {otp}\n\n"
+                f"Your 6-digit OTP to complete registration at Zestech Inc is: {otp}\n"
+                f"This OTP is valid for 40 seconds.\n\n"
                 f"Please enter this OTP on the registration form."
             ),
             recipient_list=[form.cleaned_data["email"]],
         )
         if not ok:
             return JsonResponse({"ok": False, "message": f"Email send failed: {err}"}, status=500)
-        return JsonResponse({"ok": True, "otp_required": True, "message": f"6-digit OTP sent to {form.cleaned_data['email']}. Please enter it below to complete registration."})
+        return JsonResponse({"ok": True, "otp_required": True, "message": f"6-digit OTP sent to {form.cleaned_data['email']} (valid for 40s)."})
     err_msg = " ".join([" ".join(v) for v in form.errors.values()]) or "Please fill all required fields with valid details."
     return JsonResponse({"ok": False, "message": err_msg}, status=400)
 
@@ -270,22 +310,60 @@ def admin_panel_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect("admin_panel")
     error = None
-    otp_step = bool(request.session.get("pending_admin_otp"))
+    otp_step = bool(request.session.get("pending_admin_uid"))
+    otp_cancelled = False
     if request.method == "POST":
-        if request.POST.get("step") == "verify_otp":
+        step = request.POST.get("step")
+        if step == "resend_otp":
+            uid = request.session.get("pending_admin_uid")
+            user = User.objects.filter(pk=uid, is_staff=True).first() if uid else None
+            if user:
+                otp = f"{random.randint(100000, 999999)}"
+                request.session["pending_admin_otp"] = otp
+                request.session["pending_admin_otp_time"] = time.time()
+                request.session["pending_admin_otp_attempts"] = 0
+                _send_email_safe(
+                    subject=f"Zestech Inc Admin Login OTP: {otp}",
+                    message=f"Hello {user.username},\n\nYour new Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
+                    recipient_list=["jayygroup@gmail.com"],
+                )
+                otp_step = True
+            else:
+                otp_step = False
+        elif step == "verify_otp":
             entered_otp = request.POST.get("otp", "").strip()
             expected_otp = request.session.get("pending_admin_otp")
+            otp_time = request.session.get("pending_admin_otp_time", 0)
+            attempts = request.session.get("pending_admin_otp_attempts", 0)
             uid = request.session.get("pending_admin_uid")
-            if expected_otp and entered_otp == expected_otp and uid:
+            otp_step = True
+
+            if not expected_otp or not uid:
+                error = "OTP cancelled or expired. Please click Resend OTP."
+                otp_cancelled = True
+            elif time.time() - otp_time > 40:
+                request.session.pop("pending_admin_otp", None)
+                error = "OTP expired (40 seconds limit). Please click Resend OTP."
+                otp_cancelled = True
+            elif entered_otp == expected_otp:
                 user = User.objects.filter(pk=uid, is_staff=True).first()
                 if user:
                     request.session.pop("pending_admin_otp", None)
+                    request.session.pop("pending_admin_otp_time", None)
+                    request.session.pop("pending_admin_otp_attempts", None)
                     request.session.pop("pending_admin_uid", None)
                     login(request, user)
                     ActivityLog.objects.create(admin_user=user.username, action="Logged In (OTP Verified)", target="Admin Dashboard")
                     return redirect("admin_panel")
-            error = "Invalid OTP. Please try again."
-            otp_step = True
+            else:
+                attempts += 1
+                request.session["pending_admin_otp_attempts"] = attempts
+                if attempts >= 3:
+                    request.session.pop("pending_admin_otp", None)
+                    error = "3 wrong attempts! OTP cancelled. Please click Resend OTP."
+                    otp_cancelled = True
+                else:
+                    error = f"Invalid OTP. {3 - attempts} attempt(s) left."
         else:
             username = request.POST.get("username", "").strip()
             password = request.POST.get("password", "")
@@ -293,21 +371,18 @@ def admin_panel_login(request):
             if user is not None and user.is_staff:
                 otp = f"{random.randint(100000, 999999)}"
                 request.session["pending_admin_otp"] = otp
+                request.session["pending_admin_otp_time"] = time.time()
+                request.session["pending_admin_otp_attempts"] = 0
                 request.session["pending_admin_uid"] = user.pk
-                recipients = ["jayygroup@gmail.com"]
-                if settings.ADMIN_ALERT_EMAIL and settings.ADMIN_ALERT_EMAIL not in recipients:
-                    recipients.append(settings.ADMIN_ALERT_EMAIL)
-                if user.email and user.email not in recipients:
-                    recipients.append(user.email)
                 _send_email_safe(
                     subject=f"Zestech Inc Admin Login OTP: {otp}",
-                    message=f"Hello {user.username},\n\nYour Admin Dashboard login OTP is: {otp}\n\nIf this wasn't you, please ignore this email.",
-                    recipient_list=recipients,
+                    message=f"Hello {user.username},\n\nYour Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
+                    recipient_list=["jayygroup@gmail.com"],
                 )
                 otp_step = True
             else:
                 error = "Invalid staff credentials."
-    return render(request, "core/admin_login.html", {"error": error, "otp_step": otp_step})
+    return render(request, "core/admin_login.html", {"error": error, "otp_step": otp_step, "otp_cancelled": otp_cancelled})
 
 
 def admin_panel_logout(request):
