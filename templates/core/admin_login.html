@@ -103,11 +103,14 @@
         {% csrf_token %}
         <div class="mb-3">
           <label class="form-label small fw-semibold text-secondary">Username</label>
-          <input type="text" name="username" class="form-control rounded-3 py-2" placeholder="Jayy Parmar" required autofocus>
+          <input type="text" name="username" class="form-control rounded-3 py-2" placeholder="Enter username" required autofocus>
         </div>
         <div class="mb-4">
           <label class="form-label small fw-semibold text-secondary">Password</label>
-          <input type="password" name="password" class="form-control rounded-3 py-2" placeholder="••••••••" required>
+          <div class="input-group">
+            <input type="password" id="adminPwdInput" name="password" class="form-control rounded-start-3 py-2" placeholder="Enter password" required>
+            <button type="button" class="btn btn-outline-secondary rounded-end-3" onclick="const p=document.getElementById('adminPwdInput'); p.type=p.type==='password'?'text':'password';" title="Show/Hide Password">&#128065;</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-orange w-100">Send OTP &amp; Continue</button>
       </form>
