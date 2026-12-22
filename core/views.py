@@ -69,8 +69,6 @@ YOUTUBE_VIDEOS = [
 
 
 def _send_email_safe(subject, message, recipient_list):
-    if not (settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD):
-        return False, "Email server not configured (missing EMAIL_HOST_USER / EMAIL_HOST_PASSWORD)."
     try:
         send_mail(
             subject=subject,
@@ -79,9 +77,9 @@ def _send_email_safe(subject, message, recipient_list):
             recipient_list=recipient_list,
             fail_silently=False,
         )
-        return True, ""
-    except Exception as e:
-        return False, str(e)
+        return True, None
+    except Exception as exc:
+        return False, str(exc)
 
 
 def _get_site_settings():
@@ -158,7 +156,7 @@ def api_register(request):
         otp = f"{random.randint(100000, 999999)}"
         request.session["pending_reg_otp"] = otp
         request.session["pending_reg_data"] = form.cleaned_data
-        _send_email_safe(
+        ok, err = _send_email_safe(
             subject="Zestech Inc — Registration Email Verification OTP",
             message=(
                 f"Hello {form.cleaned_data['full_name']},\n\n"
@@ -167,6 +165,8 @@ def api_register(request):
             ),
             recipient_list=[form.cleaned_data["email"]],
         )
+        if not ok:
+            return JsonResponse({"ok": False, "message": f"Email send failed: {err}"}, status=500)
         return JsonResponse({"ok": True, "otp_required": True, "message": f"6-digit OTP sent to {form.cleaned_data['email']}. Please enter it below to complete registration."})
     err_msg = " ".join([" ".join(v) for v in form.errors.values()]) or "Please fill all required fields with valid details."
     return JsonResponse({"ok": False, "message": err_msg}, status=400)
