@@ -306,95 +306,99 @@ def _is_staff(user):
     return user.is_authenticated and user.is_staff
 
 
-def admin_panel_login(request):
-    if request.user.is_authenticated and request.user.is_staff:
-        return redirect("admin_panel")
+def _handle_admin_login_post(request):
     error = None
     otp_step = bool(request.session.get("pending_admin_uid"))
     otp_cancelled = False
-    if request.method == "POST":
-        step = request.POST.get("step")
-        if step == "resend_otp":
-            uid = request.session.get("pending_admin_uid")
-            user = User.objects.filter(pk=uid, is_staff=True).first() if uid else None
-            if user:
-                otp = f"{random.randint(100000, 999999)}"
-                request.session["pending_admin_otp"] = otp
-                request.session["pending_admin_otp_time"] = time.time()
-                request.session["pending_admin_otp_attempts"] = 0
-                _send_email_safe(
-                    subject=f"Zestech Inc Admin Login OTP: {otp}",
-                    message=f"Hello {user.username},\n\nYour new Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
-                    recipient_list=["jayygroup@gmail.com"],
-                )
-                otp_step = True
-            else:
-                otp_step = False
-        elif step == "verify_otp":
-            entered_otp = request.POST.get("otp", "").strip()
-            expected_otp = request.session.get("pending_admin_otp")
-            otp_time = request.session.get("pending_admin_otp_time", 0)
-            attempts = request.session.get("pending_admin_otp_attempts", 0)
-            uid = request.session.get("pending_admin_uid")
+    step = request.POST.get("step")
+    if step == "resend_otp":
+        uid = request.session.get("pending_admin_uid")
+        user = User.objects.filter(pk=uid, is_staff=True).first() if uid else None
+        if user:
+            otp = f"{random.randint(100000, 999999)}"
+            request.session["pending_admin_otp"] = otp
+            request.session["pending_admin_otp_time"] = time.time()
+            request.session["pending_admin_otp_attempts"] = 0
+            _send_email_safe(
+                subject=f"Zestech Inc Admin Login OTP: {otp}",
+                message=f"Hello {user.username},\n\nYour new Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
+                recipient_list=["jayygroup@gmail.com"],
+            )
             otp_step = True
-
-            if not expected_otp or not uid:
-                error = "OTP cancelled or expired. Please click Resend OTP."
-                otp_cancelled = True
-            elif time.time() - otp_time > 40:
-                request.session.pop("pending_admin_otp", None)
-                error = "OTP expired (40 seconds limit). Please click Resend OTP."
-                otp_cancelled = True
-            elif entered_otp == expected_otp:
-                user = User.objects.filter(pk=uid, is_staff=True).first()
-                if user:
-                    request.session.pop("pending_admin_otp", None)
-                    request.session.pop("pending_admin_otp_time", None)
-                    request.session.pop("pending_admin_otp_attempts", None)
-                    request.session.pop("pending_admin_uid", None)
-                    login(request, user)
-                    ActivityLog.objects.create(admin_user=user.username, action="Logged In (OTP Verified)", target="Admin Dashboard")
-                    return redirect("admin_panel")
-            else:
-                attempts += 1
-                request.session["pending_admin_otp_attempts"] = attempts
-                if attempts >= 3:
-                    request.session.pop("pending_admin_otp", None)
-                    error = "3 wrong attempts! OTP cancelled. Please click Resend OTP."
-                    otp_cancelled = True
-                else:
-                    error = f"Invalid OTP. {3 - attempts} attempt(s) left."
         else:
-            username = request.POST.get("username", "").strip()
-            password = request.POST.get("password", "")
-            user = authenticate(request, username=username, password=password)
-            if user is not None and user.is_staff:
-                otp = f"{random.randint(100000, 999999)}"
-                request.session["pending_admin_otp"] = otp
-                request.session["pending_admin_otp_time"] = time.time()
-                request.session["pending_admin_otp_attempts"] = 0
-                request.session["pending_admin_uid"] = user.pk
-                _send_email_safe(
-                    subject=f"Zestech Inc Admin Login OTP: {otp}",
-                    message=f"Hello {user.username},\n\nYour Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
-                    recipient_list=["jayygroup@gmail.com"],
-                )
-                otp_step = True
+            otp_step = False
+    elif step == "verify_otp":
+        entered_otp = request.POST.get("otp", "").strip()
+        expected_otp = request.session.get("pending_admin_otp")
+        otp_time = request.session.get("pending_admin_otp_time", 0)
+        attempts = request.session.get("pending_admin_otp_attempts", 0)
+        uid = request.session.get("pending_admin_uid")
+        otp_step = True
+        if not expected_otp or not uid:
+            error = "OTP cancelled or expired. Please click Resend OTP."
+            otp_cancelled = True
+        elif time.time() - otp_time > 40:
+            request.session.pop("pending_admin_otp", None)
+            error = "OTP expired (40 seconds limit). Please click Resend OTP."
+            otp_cancelled = True
+        elif entered_otp == expected_otp:
+            user = User.objects.filter(pk=uid, is_staff=True).first()
+            if user:
+                request.session.pop("pending_admin_otp", None)
+                request.session.pop("pending_admin_otp_time", None)
+                request.session.pop("pending_admin_otp_attempts", None)
+                request.session.pop("pending_admin_uid", None)
+                login(request, user)
+                ActivityLog.objects.create(admin_user=user.username, action="Logged In (OTP Verified)", target="Admin Dashboard")
+                return redirect("admin_panel")
+        else:
+            attempts += 1
+            request.session["pending_admin_otp_attempts"] = attempts
+            if attempts >= 3:
+                request.session.pop("pending_admin_otp", None)
+                error = "3 wrong attempts! OTP cancelled. Please click Resend OTP."
+                otp_cancelled = True
             else:
-                error = "Invalid staff credentials."
+                error = f"Invalid OTP. {3 - attempts} attempt(s) left."
+    else:
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        user = authenticate(request, username=username, password=password)
+        if user is not None and user.is_staff:
+            otp = f"{random.randint(100000, 999999)}"
+            request.session["pending_admin_otp"] = otp
+            request.session["pending_admin_otp_time"] = time.time()
+            request.session["pending_admin_otp_attempts"] = 0
+            request.session["pending_admin_uid"] = user.pk
+            _send_email_safe(
+                subject=f"Zestech Inc Admin Login OTP: {otp}",
+                message=f"Hello {user.username},\n\nYour Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
+                recipient_list=["jayygroup@gmail.com"],
+            )
+            otp_step = True
+        else:
+            error = "Invalid staff credentials."
     return render(request, "core/admin_login.html", {"error": error, "otp_step": otp_step, "otp_cancelled": otp_cancelled})
+
+
+def admin_panel_login(request):
+    return redirect("admin_panel")
 
 
 def admin_panel_logout(request):
     if request.user.is_authenticated:
         ActivityLog.objects.create(admin_user=request.user.username, action="Logged Out", target="Admin Dashboard")
     logout(request)
-    return redirect("admin_panel_login")
+    return redirect("admin_panel")
 
 
-@login_required(login_url="admin_panel_login")
-@user_passes_test(_is_staff, login_url="admin_panel_login")
 def admin_panel(request):
+    if not (request.user.is_authenticated and request.user.is_staff):
+        if request.method == "POST":
+            return _handle_admin_login_post(request)
+        otp_step = bool(request.session.get("pending_admin_uid"))
+        return render(request, "core/admin_login.html", {"error": None, "otp_step": otp_step, "otp_cancelled": False})
+
     site = _get_site_settings()
     section = request.session.pop("cms_section", "overview")
 
