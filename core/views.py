@@ -265,7 +265,7 @@ def admin_panel_logout(request):
 @user_passes_test(_is_staff, login_url="admin_panel_login")
 def admin_panel(request):
     site = _get_site_settings()
-    section = request.GET.get("section", "overview")
+    section = request.session.pop("cms_section", "overview")
 
     if request.method == "POST":
         action = request.POST.get("action")
@@ -279,7 +279,8 @@ def admin_panel(request):
             site.save()
             ActivityLog.objects.create(admin_user=user_name, action="Updated", target="Homepage Hero")
             messages.success(request, "Homepage updated!")
-            return redirect("/admin-panel/?section=homepage")
+            request.session["cms_section"] = "homepage"
+            return redirect("admin_panel")
 
         elif action == "save_about":
             site.about_title = request.POST.get("about_title", site.about_title)
@@ -289,7 +290,8 @@ def admin_panel(request):
             site.save()
             ActivityLog.objects.create(admin_user=user_name, action="Updated", target="About Company")
             messages.success(request, "About Company updated!")
-            return redirect("/admin-panel/?section=about")
+            request.session["cms_section"] = "about"
+            return redirect("admin_panel")
 
         elif action == "add_service":
             title = request.POST.get("title", "").strip()
@@ -303,14 +305,16 @@ def admin_panel(request):
                 )
                 ActivityLog.objects.create(admin_user=user_name, action="Added", target=f"Service: {title}")
                 messages.success(request, "Service added!")
-            return redirect("/admin-panel/?section=services")
+            request.session["cms_section"] = "services"
+            return redirect("admin_panel")
 
         elif action == "delete_service":
             svc = Service.objects.filter(pk=request.POST.get("id")).first()
             if svc:
                 ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Service: {svc.title}")
                 svc.delete()
-            return redirect("/admin-panel/?section=services")
+            request.session["cms_section"] = "services"
+            return redirect("admin_panel")
 
         elif action == "add_team":
             name = request.POST.get("name", "").strip()
@@ -324,14 +328,16 @@ def admin_panel(request):
                 )
                 ActivityLog.objects.create(admin_user=user_name, action="Added", target=f"Team Member: {name}")
                 messages.success(request, "Team member added!")
-            return redirect("/admin-panel/?section=team")
+            request.session["cms_section"] = "team"
+            return redirect("admin_panel")
 
         elif action == "delete_team":
             tm = TeamMember.objects.filter(pk=request.POST.get("id")).first()
             if tm:
                 ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Team Member: {tm.name}")
                 tm.delete()
-            return redirect("/admin-panel/?section=team")
+            request.session["cms_section"] = "team"
+            return redirect("admin_panel")
 
         elif action == "save_opportunity":
             opp_id = request.POST.get("id")
@@ -359,7 +365,8 @@ def admin_panel(request):
                 JobOpening.objects.create(**data)
                 ActivityLog.objects.create(admin_user=user_name, action="Created", target=f"Opportunity: {data['title']}")
             messages.success(request, "Opportunity saved!")
-            return redirect("/admin-panel/?section=careers")
+            request.session["cms_section"] = "careers"
+            return redirect("admin_panel")
 
         elif action == "toggle_opportunity":
             opp = JobOpening.objects.filter(pk=request.POST.get("id")).first()
@@ -367,14 +374,16 @@ def admin_panel(request):
                 opp.status = "Draft" if opp.status == "Published" else "Published"
                 opp.save()
                 ActivityLog.objects.create(admin_user=user_name, action=f"Set {opp.status}", target=f"Opportunity: {opp.title}")
-            return redirect("/admin-panel/?section=careers")
+            request.session["cms_section"] = "careers"
+            return redirect("admin_panel")
 
         elif action == "delete_opportunity":
             opp = JobOpening.objects.filter(pk=request.POST.get("id")).first()
             if opp:
                 ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Opportunity: {opp.title}")
                 opp.delete()
-            return redirect("/admin-panel/?section=careers")
+            request.session["cms_section"] = "careers"
+            return redirect("admin_panel")
 
         elif action == "add_media":
             title = request.POST.get("title", "").strip()
@@ -388,14 +397,16 @@ def admin_panel(request):
                 )
                 ActivityLog.objects.create(admin_user=user_name, action="Uploaded", target=f"Media: {title}")
                 messages.success(request, "Media uploaded!")
-            return redirect("/admin-panel/?section=media")
+            request.session["cms_section"] = "media"
+            return redirect("admin_panel")
 
         elif action == "delete_media":
             m = MediaAsset.objects.filter(pk=request.POST.get("id")).first()
             if m:
                 ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"Media: {m.title}")
                 m.delete()
-            return redirect("/admin-panel/?section=media")
+            request.session["cms_section"] = "media"
+            return redirect("admin_panel")
 
         elif action == "add_news":
             title = request.POST.get("title", "").strip()
@@ -412,14 +423,16 @@ def admin_panel(request):
                 )
                 ActivityLog.objects.create(admin_user=user_name, action="Published", target=f"News: {title}")
                 messages.success(request, "News update published!")
-            return redirect("/admin-panel/?section=news")
+            request.session["cms_section"] = "news"
+            return redirect("admin_panel")
 
         elif action == "delete_news":
             b = BlogPost.objects.filter(pk=request.POST.get("id")).first()
             if b:
                 ActivityLog.objects.create(admin_user=user_name, action="Deleted", target=f"News: {b.title}")
                 b.delete()
-            return redirect("/admin-panel/?section=news")
+            request.session["cms_section"] = "news"
+            return redirect("admin_panel")
 
         elif action == "update_application_status":
             app = JobApplication.objects.filter(pk=request.POST.get("id")).first()
@@ -427,26 +440,22 @@ def admin_panel(request):
                 app.status = request.POST.get("status", app.status)
                 app.save()
                 ActivityLog.objects.create(admin_user=user_name, action="Updated Status", target=f"Application: {app.applicant_name}")
-            return redirect("/admin-panel/?section=applications")
-
-        elif action == "save_seo":
-            site.seo_title = request.POST.get("seo_title", site.seo_title)
-            site.seo_description = request.POST.get("seo_description", site.seo_description)
-            site.save()
-            ActivityLog.objects.create(admin_user=user_name, action="Updated", target="SEO Settings")
-            messages.success(request, "SEO settings saved!")
-            return redirect("/admin-panel/?section=seo")
+            request.session["cms_section"] = "applications"
+            return redirect("admin_panel")
 
         elif action == "save_settings":
+            site.seo_title = request.POST.get("seo_title", site.seo_title)
+            site.seo_description = request.POST.get("seo_description", site.seo_description)
             site.phone_primary = request.POST.get("phone_primary", site.phone_primary)
             site.phone_secondary = request.POST.get("phone_secondary", site.phone_secondary)
             site.email_primary = request.POST.get("email_primary", site.email_primary)
             site.address = request.POST.get("address", site.address)
             site.footer_text = request.POST.get("footer_text", site.footer_text)
             site.save()
-            ActivityLog.objects.create(admin_user=user_name, action="Updated", target="Website Settings")
-            messages.success(request, "Website settings saved!")
-            return redirect("/admin-panel/?section=settings")
+            ActivityLog.objects.create(admin_user=user_name, action="Updated", target="Website & SEO Settings")
+            messages.success(request, "Website & SEO settings saved!")
+            request.session["cms_section"] = "settings"
+            return redirect("admin_panel")
 
         elif action == "add_staff":
             uname = request.POST.get("username", "").strip()
@@ -456,7 +465,8 @@ def admin_panel(request):
                 User.objects.create_user(username=uname, password=pwd, email=email, is_staff=True)
                 ActivityLog.objects.create(admin_user=user_name, action="Created Staff", target=uname)
                 messages.success(request, f"Staff user '{uname}' created!")
-            return redirect("/admin-panel/?section=staff")
+            request.session["cms_section"] = "staff"
+            return redirect("admin_panel")
 
     context = {
         "site": site,
