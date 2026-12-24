@@ -21,38 +21,23 @@ class Command(BaseCommand):
         # Remove any school/board classes
         CourseSubject.objects.filter(category="academic").delete()
 
+        TeamMember.objects.all().delete()
         team_data = [
             {
                 "name": "Jayy Parmar",
-                "role": "Owner",
-                "bio": "Founder of Zestech Inc — leading software development, IT consulting, and mentoring programmers worldwide.",
+                "role": "Founder",
+                "bio": "Founder of Zestech Inc. Guiding businesses and aspiring programmers across Rajkot and globally.",
                 "static_photo": "images/team/team-1.png",
                 "email": "jayyparmar@zestechinc.com",
                 "display_order": 1,
             },
             {
                 "name": "Harsh Mehta",
-                "role": "Software Engineer",
-                "bio": "Core member of Zestech Inc delivering scalable software solutions and technical guidance.",
+                "role": "HR",
+                "bio": "Human Resources & Community Coordination at Zestech Inc.",
                 "static_photo": "images/team/team-2.png",
                 "email": "hr@zestechinc.com",
                 "display_order": 2,
-            },
-            {
-                "name": "Vishvjeet Sinh",
-                "role": "Programmer",
-                "bio": "Full-stack programmer building custom web, mobile, and database-driven applications.",
-                "static_photo": "images/team/team-3.png",
-                "email": "admin@zestechinc.com",
-                "display_order": 3,
-            },
-            {
-                "name": "Vipul Shingala",
-                "role": "Digital Marketing",
-                "bio": "Digital marketing specialist helping brands grow their online presence and reach.",
-                "static_photo": "images/team/team-4.png",
-                "email": "hr@zestechinc.com",
-                "display_order": 4,
             },
         ]
         for item in team_data:

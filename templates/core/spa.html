@@ -82,25 +82,26 @@
           <a class="nav-link" href="javascript:void(0)" onclick="showPage('services')">Services &#9662;</a>
           <div class="dropdown-menu">
             {% for svc in services %}
-            <a href="javascript:void(0)" onclick="showPage('services')">{{ svc.title }}</a>
+            <a href="javascript:void(0)" onclick="showPage('services')">&#128313; {{ svc.title }}</a>
             {% endfor %}
-            <a href="javascript:void(0)" onclick="showPage('video')">Video Showcase</a>
+            <a href="javascript:void(0)" onclick="showPage('video')">&#127909; Video Showcase</a>
           </div>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="javascript:void(0)" onclick="showPage('subjects')">Subject &#9662;</a>
           <div class="dropdown-menu">
+            <a href="javascript:void(0)" onclick="showPage('subjects', 'all')">&#128998; All Courses</a>
             {% for key, label in categories %}
-            <a href="javascript:void(0)" onclick="showPage('subjects', '{{ key }}')">{{ label }}</a>
+            <a href="javascript:void(0)" onclick="showPage('subjects', '{{ key }}')">&#128193; {{ label }}</a>
             {% endfor %}
           </div>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="javascript:void(0)" onclick="showPage('placement')">Placement &#9662;</a>
           <div class="dropdown-menu">
-            <a href="javascript:void(0)" onclick="showPage('placement', 'tieups')">Company Tie Up</a>
-            <a href="javascript:void(0)" onclick="showPage('placement', 'openings')">Current Openings</a>
-            <a href="javascript:void(0)" onclick="showPage('placement', 'placed')">Candidates Placed</a>
+            <a href="javascript:void(0)" onclick="showPage('placement', 'tieups')">&#127970; Company Tie Up</a>
+            <a href="javascript:void(0)" onclick="showPage('placement', 'openings')">&#128188; Current Openings</a>
+            <a href="javascript:void(0)" onclick="showPage('placement', 'placed')">&#127891; Candidates Placed</a>
           </div>
         </li>
         <li class="nav-item"><a class="nav-link" href="javascript:void(0)" onclick="showPage('careers')">Careers</a></li>
@@ -196,22 +197,25 @@
         </div>
       </section>
 
-      <!-- Team Section (4 Photos) -->
+      <!-- Team Section (2 Circular Cards) -->
       <section class="section" id="team">
         <div class="container">
           <div class="section-header">
             <span class="section-eyebrow">Our Team</span>
             <h2>Meet The Team</h2>
-            <p>The dedicated team driving Zestech Inc's software engineering, training, and digital growth.</p>
+            <p>The dedicated leadership driving Zestech Inc's software engineering, training, and community.</p>
           </div>
-          <div class="grid-4">
+          <div class="grid-2" style="max-width:780px; margin:0 auto;">
             {% for member in team_members %}
-            <article class="team-card">
-              <div class="team-photo-wrap"><img src="{{ member.photo_url }}" alt="{{ member.name }}"></div>
-              <div class="team-body">
-                <span class="team-role">{{ member.role }}</span>
-                <h3>{{ member.name }}</h3>
-                <p>{{ member.bio }}</p>
+            <article class="card" style="text-align:center; padding:2.25rem 1.75rem;">
+              <img src="{{ member.photo_url }}" alt="{{ member.name }}" style="width:140px; height:140px; border-radius:50%; object-fit:cover; margin:0 auto 1.15rem; border:4px solid #fff; box-shadow:0 10px 26px rgba(15,23,42,0.14);">
+              <h3 style="margin-bottom:0.4rem;">{{ member.name }}</h3>
+              <span class="team-role" style="margin-bottom:0.85rem;">{{ member.role }}</span>
+              <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.25rem;">{{ member.bio }}</p>
+              <div style="display:flex; justify-content:center; gap:0.6rem;">
+                <a href="https://www.linkedin.com/in/zestechinc/" target="_blank" rel="noopener" class="tag" style="border-radius:50%; width:36px; height:36px; display:grid; place-items:center; padding:0;">in</a>
+                <a href="https://x.com/jay_jayparmar" target="_blank" rel="noopener" class="tag" style="border-radius:50%; width:36px; height:36px; display:grid; place-items:center; padding:0;">&#120143;</a>
+                <a href="https://www.instagram.com/jvpsk2001/?igshid=c0mbmd93ex5r" target="_blank" rel="noopener" class="tag" style="border-radius:50%; width:36px; height:36px; display:grid; place-items:center; padding:0;">IG</a>
               </div>
             </article>
             {% endfor %}
@@ -679,9 +683,17 @@
       <div class="footer-grid">
         <div>
           <div class="brand" style="color: #fff; margin-bottom: 1rem;">
-            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo" style="background:rgba(255,255,255,0.92); padding:6px 10px; border-radius:10px;">
+            <img src="{% static 'images/logo.png' %}" alt="Zestech Inc" style="height:50px; width:50px; border-radius:50%; object-fit:cover;">
+            <span style="font-size:1.15rem; font-weight:800; color:#fff;">Zestech <span style="color:var(--primary);">Inc</span></span>
           </div>
-          <p style="font-size:0.9rem; color:#94a3b8;">We craft beautifully useful, connected ecosystems that grow businesses and build enduring relationships.</p>
+          <p style="font-size:0.9rem; color:#94a3b8; margin-bottom:1.15rem;">We craft beautifully useful, connected ecosystems that grow businesses and build enduring relationships.</p>
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+            <a href="https://www.facebook.com/jay.parmar.7334" target="_blank" rel="noopener" style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.08); display:grid; place-items:center; color:#e2e8f0; font-weight:700;">f</a>
+            <a href="https://www.instagram.com/jvpsk2001/?igshid=c0mbmd93ex5r" target="_blank" rel="noopener" style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.08); display:grid; place-items:center; color:#e2e8f0; font-weight:700;">IG</a>
+            <a href="https://www.linkedin.com/in/zestechinc/" target="_blank" rel="noopener" style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.08); display:grid; place-items:center; color:#e2e8f0; font-weight:700;">in</a>
+            <a href="https://www.youtube.com/channel/UCQ91W6NtB76iQYfs0y1OnjA" target="_blank" rel="noopener" style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.08); display:grid; place-items:center; color:#e2e8f0; font-weight:700;">&#9654;</a>
+            <a href="https://x.com/jay_jayparmar" target="_blank" rel="noopener" style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.08); display:grid; place-items:center; color:#e2e8f0; font-weight:700;">&#120143;</a>
+          </div>
         </div>
         <div>
           <h4>Address Information</h4>
