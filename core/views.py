@@ -282,20 +282,45 @@ def api_chatbot(request):
     if not q:
         return JsonResponse({"reply": "Hello! Ask me anything about Zestech Inc's services, courses, placements, tie-ups, or contact details."})
 
-    if any(k in q for k in ["hi", "hello", "hey", "namaste"]):
-        reply = "Hello! Welcome to Zestech Inc (Initiative by Jayy Parmar). How can I help you today? You can ask about our Software/Web/App services, IT & Business courses, Placements, or Contact details."
-    elif any(k in q for k in ["course", "subject", "java", "python", "net", "sql", "ai", "ml", "c++", "business"]):
-        reply = "We offer practical training in Microsoft .NET (ASP, C#, VB, ADO), Database (DBMS, SQL Server, MySQL), Core & Advanced Java, C/C++/XML, AI & Machine Learning, and Business Courses (IT, Finance, Interview Facing Techniques & Entrepreneurship). Click 'Registration' in the menu to enroll!"
-    elif any(k in q for k in ["service", "app", "web", "software", "remote", "hire"]):
-        reply = "Zestech Inc provides Application Development (Android/iOS/Cross-Platform), Web Development, Custom Software Development, and Hire Remote Developer services. Would you like to submit an enquiry in 'Contact Us'?"
-    elif any(k in q for k in ["placement", "tie", "company", "job", "career", "internship"]):
-        reply = "We have 17+ Company Tie-Ups including Orange Exim Pvt. Ltd., Anish Infotech, MR Enterprise, JD's Eye Care, Urban Money, V-Trans, and more. Check the 'Placement' and 'Careers' sections for current openings!"
-    elif any(k in q for k in ["contact", "phone", "call", "email", "address", "rajkot", "location"]):
-        reply = "Address: 93, Panchvati Park Society, Nr. Panchvati Hall, Street No-3, Behind Shreenathji Tower, Rajkot - 360001, Gujarat. Call: +91 98242 18109 / +91 63533 77895. Email: jayyparmar@zestechinc.com."
-    elif any(k in q for k in ["team", "jayy", "founder", "owner"]):
-        reply = "Zestech Inc is founded by Jayy Parmar, alongside Harsh Mehta, Vishvjeet Sinh, and Vipul Shingala."
+    if any(k in q for k in ["hi", "hello", "hey", "namaste", "hii"]):
+        reply = "Hello! Welcome to Zestech Inc (Initiative by Jayy Parmar). Ask me about Services, Courses (.NET, Java, Python, SQL, AI/ML), Placements, Careers, Registration, or Contact details!"
+    elif any(k in q for k in ["dotnet", ".net", "asp", "c#", "vb.net", "ado"]):
+        reply = "Our Microsoft .NET course covers ASP.Net, C#.Net, VB.Net, and ADO.Net (10 Weeks). Go to Subject -> Microsoft .NET or click Registration to enroll!"
+    elif any(k in q for k in ["java", "jsp", "jdbc"]):
+        reply = "We offer Core & Advanced Java (12 Weeks) covering OOP, JSP, and JDBC. You can also watch Jayy Parmar's JSP & JDBC lectures in the Video Showcase!"
+    elif any(k in q for k in ["python", "ai", "ml", "machine learning", "artificial"]):
+        reply = "We offer AI & Machine Learning with Python Programming (12 Weeks), plus Python introduction video lectures by Jayy Parmar."
+    elif any(k in q for k in ["sql", "database", "dbms", "mysql"]):
+        reply = "Our Database Management Systems course (8 Weeks) covers DBMS, Advance DBMS, SQL Server, and MySQL."
+    elif any(k in q for k in ["c++", "xml", "c programming", "pointer", "linklist"]):
+        reply = "Our C, C++ & XML Programming course (8 Weeks) covers C fundamentals, pointers, linked lists, OOP in C++, and XML."
+    elif any(k in q for k in ["business", "finance", "entrepreneur", "interview"]):
+        reply = "Our Business Courses (6 Weeks) cover IT, Finance, Interview Facing Techniques, Technology, and Entrepreneurship."
+    elif any(k in q for k in ["course", "subject", "training", "learn", "syllabus", "fee"]):
+        reply = "We offer: Microsoft .NET, Database (SQL/MySQL), Core & Advanced Java, C/C++/XML, AI & Machine Learning, and Business Courses. Open the 'Subject' tab to filter all courses!"
+    elif any(k in q for k in ["register", "enroll", "admission", "otp", "signup"]):
+        reply = "To register: click 'Registration' in the menu, enter your details with a 10-digit mobile number, and verify the 6-digit OTP sent to your email within 40 seconds."
+    elif any(k in q for k in ["video", "youtube", "lecture", "tutorial"]):
+        reply = "We have 14+ YouTube video lectures by Jayy Parmar covering Python, Interview Facing, Algorithms, Linked Lists, JSP/JDBC, Pointers in C, and JavaScript. Check Services -> Video Showcase!"
+    elif any(k in q for k in ["app", "mobile", "android", "ios"]):
+        reply = "Zestech Inc builds custom Android, iOS, and Cross-Platform mobile apps along with UI/UX design and maintenance."
+    elif any(k in q for k in ["web", "website", "ecommerce"]):
+        reply = "We build responsive websites, custom web applications, and e-commerce portals. Check Services -> Web Development or send an enquiry in Contact Us!"
+    elif any(k in q for k in ["remote", "hire", "staffing", "developer"]):
+        reply = "Through 'Hire Remote Developer', you can scale your team with vetted engineers in Web, Mobile, Cloud, AI/ML, and DevOps."
+    elif any(k in q for k in ["service", "software"]):
+        reply = "Our 4 core services are Application Development, Web Development, Software Development, and Hire Remote Developer. Check the 'Services' tab for full details!"
+    elif any(k in q for k in ["placement", "tie", "company", "partner"]):
+        reply = "We have 17+ Company Tie-Ups including Orange Exim Pvt. Ltd., Anish Infotech, MR Enterprise, JD's Eye Care, Urban Money, V-Trans, Infinity, and more. Open the 'Placement' tab to see all logos!"
+    elif any(k in q for k in ["job", "career", "vacancy", "opening", "internship", "apply"]):
+        count = JobOpening.objects.filter(status="Published", is_active=True).count()
+        reply = f"We currently have {count} active published opportunities! Open the 'Careers' tab to view roles and submit your application directly."
+    elif any(k in q for k in ["contact", "phone", "call", "email", "address", "rajkot", "location", "office"]):
+        reply = "Rajkot Office: 93, Panchvati Park Society, Nr. Panchvati Hall, Street No-3, Behind Shreenathji Tower, Rajkot - 360001. Call: +91 98242 18109 / +91 63533 77895. Email: jayyparmar@zestechinc.com."
+    elif any(k in q for k in ["team", "jayy", "founder", "owner", "harsh", "vishvjeet", "vipul"]):
+        reply = "Zestech Inc is founded by Jayy Parmar (Owner), with core team members Harsh Mehta, Vishvjeet Sinh, and Vipul Shingala."
     else:
-        reply = "Thanks for your question! For detailed assistance, you can explore our Services, Subject, Placement, and Careers tabs, or send us a message in 'Contact Us' (+91 98242 18109)."
+        reply = "I can help with Zestech Inc's Services (Web/App/Software/Remote), Courses (.NET/Java/Python/SQL/AI), Placements (17+ Tie-Ups), Careers, Videos, Registration, or Contact details. What would you like to know?"
 
     return JsonResponse({"reply": reply})
 

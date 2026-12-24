@@ -333,8 +333,9 @@ img { max-width: 100%; display: block; }
 .grid-tieup { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.25rem; }
 
 .card {
-  background: #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   border: 1px solid var(--border);
+  border-top: 3px solid rgba(14, 165, 233, 0.45);
   border-radius: var(--radius);
   padding: 1.85rem;
   box-shadow: var(--shadow);
@@ -343,7 +344,8 @@ img { max-width: 100%; display: block; }
 .card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
-  border-color: rgba(249, 115, 22, 0.35);
+  border-color: rgba(249, 115, 22, 0.45);
+  border-top-color: var(--primary);
 }
 .icon-box {
   width: 52px;
@@ -555,9 +557,12 @@ img { max-width: 100%; display: block; }
 
 /* Page Header */
 .page-hero {
-  background: linear-gradient(135deg, #111c2d, var(--navy));
+  background: radial-gradient(circle at 85% 20%, rgba(249, 115, 22, 0.25), transparent 45%),
+              radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.24), transparent 45%),
+              linear-gradient(135deg, #0b1120, #16243d);
   color: #fff;
-  padding: 3.75rem 0 3.25rem;
+  padding: 4rem 0 3.5rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
 }
 .page-hero p { color: #cbd5e1; max-width: 64ch; }
 
