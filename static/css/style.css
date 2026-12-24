@@ -210,13 +210,26 @@ img { max-width: 100%; display: block; }
 
 /* Hero Section */
 .hero {
-  background: radial-gradient(circle at 82% 20%, rgba(249, 115, 22, 0.18), transparent 45%),
-              radial-gradient(circle at 12% 85%, rgba(56, 189, 248, 0.12), transparent 40%),
-              linear-gradient(145deg, #111c2d, var(--navy));
+  background: radial-gradient(circle at 82% 20%, rgba(249, 115, 22, 0.22), transparent 45%),
+              radial-gradient(circle at 12% 85%, rgba(56, 189, 248, 0.18), transparent 40%),
+              linear-gradient(145deg, #0b1120, var(--navy));
   color: #fff;
   padding: 5.25rem 0 4.75rem;
   position: relative;
   overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 55%),
+              radial-gradient(circle at 70% 60%, rgba(249,115,22,0.09) 0%, transparent 50%);
+  animation: floatGlow 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes floatGlow {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(3%, -3%) scale(1.06); }
 }
 .hero-grid {
   display: grid;

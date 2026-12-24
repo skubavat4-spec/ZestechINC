@@ -69,8 +69,9 @@
   <!-- Navbar (Single-URL navigation, NO login/admin links) -->
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="javascript:void(0)" onclick="showPage('home')" class="brand">
-        <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" class="brand-logo" style="height:56px; padding:8px 16px; border-radius:12px; background:#0b1120; box-shadow:0 6px 18px rgba(11,17,32,0.22);">
+      <a href="javascript:void(0)" onclick="showPage('home')" class="brand" style="gap:0.75rem;">
+        <img src="{% static 'images/logo.png' %}" alt="Zestech Inc" class="brand-logo" style="height:52px; width:52px; border-radius:50%; object-fit:cover; box-shadow:0 4px 14px rgba(11,17,32,0.28);">
+        <span style="font-size:1.15rem; font-weight:800; color:var(--navy);">Zestech <span style="color:var(--primary);">Inc</span></span>
       </a>
 
       <button class="nav-toggle" id="navToggle" aria-label="Toggle Menu">&#9776;</button>
@@ -126,7 +127,7 @@
           </div>
 
           <div class="hero-card">
-            <img src="{% static 'images/logo.png' %}" alt="ZesTech inc" style="height:68px; width:auto; margin-bottom:1rem; background:#0b1120; padding:10px 18px; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
+            <img src="{% static 'images/logo.png' %}" alt="Zestech Inc" style="height:82px; width:82px; border-radius:50%; object-fit:cover; margin-bottom:1rem; box-shadow:0 10px 28px rgba(0,0,0,0.45);">
             <h3 style="color:#fff; font-size:1.35rem; margin-bottom:0.6rem;">Zestech Inc — Initiative by Jayy Parmar</h3>
             <p style="font-size:0.92rem; color:#cbd5e1; margin-bottom:0.5rem;">
               Dedicated to reviving the geek in you and delivering custom software, mobile apps, web design, and remote development talent.
@@ -290,6 +291,19 @@
               <li><span class="check-dot">&#10003;</span><span><strong>Core Services:</strong> Mobile Apps, Web Development, Software Development &amp; Remote Talent</span></li>
               <li><span class="check-dot">&#10003;</span><span><strong>Community:</strong> 25,000+ Programmers &amp; 17+ Company Tie Ups</span></li>
             </ul>
+          </div>
+        </div>
+      </section>
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Our Process</span>
+            <h2>How Zestech Inc Delivers Excellence</h2>
+          </div>
+          <div class="grid-4">
+            <div class="card"><span class="tag">01. Discover</span><h4 style="margin-top:0.75rem;">Requirement &amp; Strategy</h4><p style="font-size:0.88rem; color:var(--text-muted); margin:0;">Understanding your business goals, users, and technical roadmap.</p></div>
+            <div class="card"><span class="tag">02. Design</span><h4 style="margin-top:0.75rem;">UI/UX &amp; Architecture</h4><p style="font-size:0.88rem; color:var(--text-muted); margin:0;">Crafting intuitive interfaces and scalable database/API structures.</p></div>
+            <div class="card"><span class="tag">03. Build</span><h4 style="margin-top:0.75rem;">Agile Engineering</h4><p style="font-size:0.88rem; color:var(--text-muted); margin:0;">Clean code across Web, Mobile Apps, Python, .NET, and Java.</p></div>
+            <div class="card"><span class="tag">04. Scale</span><h4 style="margin-top:0.75rem;">Launch &amp; Support</h4><p style="font-size:0.88rem; color:var(--text-muted); margin:0;">Continuous optimization, QA testing, and long-term maintenance.</p></div>
           </div>
         </div>
       </section>
@@ -555,8 +569,10 @@
       </section>
       <section class="section">
         <div class="container split-feature">
-          <div class="card">
-            <h2 style="margin-bottom:1.25rem;">Student &amp; Client Registration</h2>
+          <div class="card" style="border-top:4px solid var(--primary);">
+            <span class="section-eyebrow">Step-by-Step Enrollment</span>
+            <h2 style="margin-bottom:0.4rem;">Student &amp; Client Registration</h2>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.25rem;">1. Fill Details &rarr; 2. Verify 6-Digit Email OTP (40s) &rarr; 3. Instant Confirmation</p>
             <form id="registerForm" action="{% url 'api_register' %}" method="post">
               {% csrf_token %}
               {% for field in register_form %}
@@ -579,10 +595,21 @@
               <p id="registerOtpMsg" style="margin-top:0.75rem; font-weight:600;"></p>
             </form>
           </div>
-          <div class="card">
-            <h3>Need Immediate Help?</h3>
-            <p style="color:var(--text-muted);">You will receive a confirmation email upon registration.</p>
-            <strong>{{ site.phone_primary }} &bull; {{ site.phone_secondary }}</strong>
+          <div style="display:grid; gap:1.25rem;">
+            <div class="card">
+              <span class="section-eyebrow">Why Register With Us</span>
+              <h3>Accelerate Your Tech Career</h3>
+              <ul class="check-list">
+                <li><span class="check-dot">&#10003;</span><span>Hands-on live project mentoring with industry engineers.</span></li>
+                <li><span class="check-dot">&#10003;</span><span>Interview facing techniques &amp; placement assistance across 17+ partner companies.</span></li>
+                <li><span class="check-dot">&#10003;</span><span>Instant email confirmation &amp; direct onboarding support.</span></li>
+              </ul>
+            </div>
+            <div class="card" style="background:linear-gradient(135deg,#152238,#1f304d); color:#fff;">
+              <h3 style="color:#fff;">Need Immediate Help?</h3>
+              <p style="color:#cbd5e1;">You will receive a 6-digit OTP and confirmation email upon registration.</p>
+              <strong style="color:#fb923c;">{{ site.phone_primary }} &bull; {{ site.phone_secondary }}</strong>
+            </div>
           </div>
         </div>
       </section>
@@ -598,22 +625,30 @@
       </section>
       <section class="section">
         <div class="container split-feature">
-          <div class="card">
+          <div class="card" style="border-top:4px solid var(--primary);">
+            <span class="section-eyebrow">Direct Enquiry</span>
             <h2 style="margin-bottom:1.25rem;">Send Us a Message</h2>
             <form id="contactForm" action="{% url 'api_contact' %}" method="post">
               {% csrf_token %}
               {% for field in contact_form %}
               <div class="form-group"><label>{{ field.label }}</label>{{ field }}</div>
               {% endfor %}
-              <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Send Message &rarr;</button>
               <p id="contactMsg" style="margin-top:0.75rem; font-weight:600;"></p>
             </form>
           </div>
-          <div class="card">
-            <h3>Rajkot Headquarters</h3>
-            <p style="color:var(--text-muted);">{{ site.address }}</p>
-            <p><strong>Phone:</strong> {{ site.phone_primary }} / {{ site.phone_secondary }}</p>
-            <p><strong>Email:</strong> {{ site.email_primary }}</p>
+          <div style="display:grid; gap:1.25rem;">
+            <div class="card">
+              <span class="section-eyebrow">Office Address</span>
+              <h3>Rajkot Headquarters</h3>
+              <p style="color:var(--text-muted); margin:0;">{{ site.address }}</p>
+            </div>
+            <div class="card">
+              <span class="section-eyebrow">Direct Channels</span>
+              <p style="margin:0 0 0.5rem;"><strong>Phone:</strong> {{ site.phone_primary }} / {{ site.phone_secondary }}</p>
+              <p style="margin:0 0 0.5rem;"><strong>Email:</strong> {{ site.email_primary }}</p>
+              <p style="margin:0;"><strong>HR &amp; Careers:</strong> hr@zestechinc.com</p>
+            </div>
           </div>
         </div>
       </section>
