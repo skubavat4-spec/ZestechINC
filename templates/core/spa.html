@@ -69,9 +69,8 @@
   <!-- Navbar (Single-URL navigation, NO login/admin links) -->
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="javascript:void(0)" onclick="showPage('home')" class="brand" style="gap:0.75rem;">
-        <img src="{% static 'images/logo.png' %}" alt="Zestech Inc" class="brand-logo" style="height:52px; width:52px; border-radius:50%; object-fit:cover; box-shadow:0 4px 14px rgba(11,17,32,0.28);">
-        <span style="font-size:1.15rem; font-weight:800; color:var(--navy);">Zestech <span style="color:var(--primary);">Inc</span></span>
+      <a href="javascript:void(0)" onclick="showPage('home')" class="brand">
+        <img src="{% static 'images/logo.png' %}" alt="Zestech Inc" class="brand-logo" style="height:64px; width:64px; border-radius:50%; object-fit:cover; filter:drop-shadow(0 0 10px rgba(56,189,248,0.35));">
       </a>
 
       <button class="nav-toggle" id="navToggle" aria-label="Toggle Menu">&#9776;</button>
@@ -115,7 +114,8 @@
     <!-- 1. HOME PAGE -->
     <div id="page-home" class="spa-page active">
       <section class="hero">
-        <div class="container hero-grid">
+        <canvas id="heroCanvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;"></canvas>
+        <div class="container hero-grid" style="position:relative; z-index:1;">
           <div>
             <div class="pill-badge">{{ site.hero_badge }}</div>
             <h1>{{ site.hero_title }}</h1>
@@ -863,6 +863,52 @@
       chatMsgs.innerHTML += `<div class="chat-msg chat-bot">${data.reply}</div>`;
       chatMsgs.scrollTop = chatMsgs.scrollHeight;
     });
+    // Live Animated Particle Network in Hero
+    (function() {
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h, pts = [];
+      function resize() {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+        pts = Array.from({ length: 42 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          c: i % 2 === 0 ? 'rgba(56,189,248,0.75)' : 'rgba(249,115,22,0.75)'
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = p.c;
+          ctx.fill();
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(148,163,184,${0.22 * (1 - dist / 130)})`;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
   </script>
 </body>
 </html>

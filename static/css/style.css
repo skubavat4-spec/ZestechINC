@@ -9,8 +9,9 @@
   --text-light: #e2e8f0;
   --primary: #f97316;
   --primary-dark: #ea580c;
-  --navy: #1f304d;
-  --accent: #fb923c;
+  --blue: #0ea5e9;
+  --navy: #0f172a;
+  --accent: #38bdf8;
   --emerald: #10b981;
   --border: rgba(21, 34, 56, 0.1);
   --border-dark: rgba(255, 255, 255, 0.12);
@@ -72,15 +73,16 @@ img { max-width: 100%; display: block; }
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
+  background: rgba(11, 17, 32, 0.94);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
 }
 .nav-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 76px;
+  height: 80px;
   gap: 1.5rem;
 }
 .brand {
@@ -109,16 +111,17 @@ img { max-width: 100%; display: block; }
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.55rem 0.85rem;
-  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--navy);
+  color: #e2e8f0;
   transition: all 0.2s ease;
 }
 .nav-link:hover, .nav-link.active {
-  color: var(--primary);
-  background: rgba(249, 115, 22, 0.08);
+  color: #fff;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(249, 115, 22, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.35);
 }
 .dropdown-menu {
   position: absolute;
@@ -256,7 +259,7 @@ img { max-width: 100%; display: block; }
   margin-bottom: 1.15rem;
 }
 .gradient-text {
-  background: linear-gradient(135deg, #fb923c, #fbbf24);
+  background: linear-gradient(135deg, #38bdf8, #f97316);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
