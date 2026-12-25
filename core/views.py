@@ -421,8 +421,9 @@ def admin_panel(request):
     if not (request.user.is_authenticated and request.user.is_staff):
         if request.method == "POST":
             return _handle_admin_login_post(request)
-        otp_step = bool(request.session.get("pending_admin_uid"))
-        return render(request, "core/admin_login.html", {"error": None, "otp_step": otp_step, "otp_cancelled": False})
+        for k in ("pending_admin_otp", "pending_admin_otp_time", "pending_admin_otp_attempts", "pending_admin_uid"):
+            request.session.pop(k, None)
+        return render(request, "core/admin_login.html", {"error": None, "otp_step": False, "otp_cancelled": False})
 
     site = _get_site_settings()
     section = request.session.pop("cms_section", "overview")
