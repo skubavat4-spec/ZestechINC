@@ -31,14 +31,6 @@ class Command(BaseCommand):
                 "email": "jayyparmar@zestechinc.com",
                 "display_order": 1,
             },
-            {
-                "name": "Harsh Mehta",
-                "role": "HR",
-                "bio": "Human Resources & Community Coordination at Zestech Inc.",
-                "static_photo": "images/team/team-2.png",
-                "email": "hr@zestechinc.com",
-                "display_order": 2,
-            },
         ]
         for item in team_data:
             TeamMember.objects.update_or_create(

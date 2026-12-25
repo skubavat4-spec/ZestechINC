@@ -20,7 +20,7 @@ class ZestechSPATests(TestCase):
         self.assertContains(res, "Zestech AI Assistant")
         self.assertNotContains(res, "Udhyog Aadhar")
         self.assertNotContains(res, "11th")
-        self.assertEqual(TeamMember.objects.count(), 2)
+        self.assertEqual(TeamMember.objects.count(), 1)
 
     def test_chatbot_api(self):
         res = self.client.post(
