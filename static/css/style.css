@@ -202,13 +202,13 @@ img { max-width: 100%; display: block; }
 
 .nav-toggle {
   display: none;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 10px;
-  padding: 0.45rem 0.75rem;
-  font-size: 1.3rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  font-size: 1.2rem;
   cursor: pointer;
-  color: #ffffff;
+  color: var(--navy);
 }
 
 /* Hero Section */
@@ -647,23 +647,18 @@ img { max-width: 100%; display: block; }
   .nav-menu {
     display: none;
     position: absolute;
-    top: 80px;
+    top: 76px;
     left: 0;
     right: 0;
-    background: #0b1120;
+    background: #fff;
     flex-direction: column;
     align-items: stretch;
-    padding: 1rem 1.25rem 1.5rem;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
-    max-height: 82vh;
-    overflow-y: auto;
-    gap: 0.4rem;
   }
   .nav-menu.open { display: flex; }
-  .dropdown-menu { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: none; padding: 0.25rem 0 0.25rem 1rem; background: rgba(255, 255, 255, 0.04); border-radius: 10px; margin-top: 0.25rem; }
-  .dropdown-menu a { color: #cbd5e1; }
-  .dropdown-menu a:hover { background: rgba(249, 115, 22, 0.14); color: #fff; }
+  .dropdown-menu { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: none; padding-left: 1rem; }
 }
 @media (max-width: 640px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
