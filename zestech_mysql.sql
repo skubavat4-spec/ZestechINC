@@ -1,7 +1,10 @@
 SET FOREIGN_KEY_CHECKS=0;
 SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
+DROP TABLE IF EXISTS `auth_group`;
 CREATE TABLE `auth_group` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `name` varchar(150) NOT NULL UNIQUE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `auth_group_permissions`;
 CREATE TABLE `auth_group_permissions` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `group_id` integer NOT NULL, `permission_id` integer NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `auth_permission`;
 CREATE TABLE `auth_permission` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `content_type_id` integer NOT NULL, `codename` varchar(100) NOT NULL, `name` varchar(255) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `auth_permission` VALUES(1,1,'add_logentry','Can add log entry');
 INSERT INTO `auth_permission` VALUES(2,1,'change_logentry','Can change log entry');
@@ -79,15 +82,22 @@ INSERT INTO `auth_permission` VALUES(73,17,'add_jobapplication','Can add job app
 INSERT INTO `auth_permission` VALUES(74,17,'change_jobapplication','Can change job application');
 INSERT INTO `auth_permission` VALUES(75,17,'delete_jobapplication','Can delete job application');
 INSERT INTO `auth_permission` VALUES(76,17,'view_jobapplication','Can view job application');
+DROP TABLE IF EXISTS `auth_user`;
 CREATE TABLE `auth_user` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `password` varchar(128) NOT NULL, `last_login` DATETIME(6) NULL, `is_superuser` TINYINT(1) NOT NULL, `username` varchar(150) NOT NULL UNIQUE, `last_name` varchar(150) NOT NULL, `email` varchar(254) NOT NULL, `is_staff` TINYINT(1) NOT NULL, `is_active` TINYINT(1) NOT NULL, `date_joined` DATETIME(6) NOT NULL, `first_name` varchar(150) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `auth_user` VALUES(1,'pbkdf2_sha256$1500000$EQ63JMJmrwVDi528iukzha$1YNhrj1DgDKEa0Gphn8NiZzgqiO53MH+g4GAE05MKao=',NULL,1,'admin','','jayyparmar@zestechinc.com',1,1,'2026-12-22 05:56:56.769301','');
 INSERT INTO `auth_user` VALUES(2,'pbkdf2_sha256$1200000$WgVyl6WAafNnzTKYEMYzRB$zXv85nzYPzJFuxH5xRjgR3txIktvK/+Fu5bQYn59ZEs=',NULL,1,'Jayy Parmar','','jayyparmar@zestechinc.com',1,1,'2026-12-22 07:12:40.268955','');
+DROP TABLE IF EXISTS `auth_user_groups`;
 CREATE TABLE `auth_user_groups` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `user_id` integer NOT NULL, `group_id` integer NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `auth_user_user_permissions`;
 CREATE TABLE `auth_user_user_permissions` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `user_id` integer NOT NULL, `permission_id` integer NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `core_activitylog`;
 CREATE TABLE `core_activitylog` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `admin_user` varchar(120) NOT NULL, `action` varchar(40) NOT NULL, `target` varchar(200) NOT NULL, `created_at` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `core_blogpost`;
 CREATE TABLE `core_blogpost` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `title` varchar(180) NOT NULL, `slug` varchar(50) NOT NULL UNIQUE, `author` varchar(100) NOT NULL, `published_date` date NOT NULL, `summary` LONGTEXT NOT NULL, `content` LONGTEXT NOT NULL, `is_published` TINYINT(1) NOT NULL, `category` varchar(80) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `core_blogpost` VALUES(10,'Grow Your Business','grow-your-business','zestechinc','2017-02-21','When you need your company to have a new website or if you venture on updating your old webpage with a new look and functionality.','When you need your company to have a new website or if you venture on updating your old webpage with a new look and functionality, Zestech Inc helps craft connected digital ecosystems that grow businesses and build enduring relationships between brands and humans.',1,'Latest News');
+DROP TABLE IF EXISTS `core_contactinquiry`;
 CREATE TABLE `core_contactinquiry` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `name` varchar(120) NOT NULL, `email` varchar(254) NOT NULL, `phone` varchar(30) NOT NULL, `subject` varchar(180) NOT NULL, `message` LONGTEXT NOT NULL, `created_at` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `core_coursesubject`;
 CREATE TABLE `core_coursesubject` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `category` varchar(32) NOT NULL, `title` varchar(140) NOT NULL, `level` varchar(60) NOT NULL, `duration` varchar(60) NOT NULL, `description` LONGTEXT NOT NULL, `topics` LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `core_coursesubject` VALUES(1,'dotnet','Microsoft .NET Mastery','Intermediate','10 Weeks','Build enterprise web and desktop software with the .NET ecosystem.','ASP.Net, C#.Net, VB.Net, ADO.Net, MVC Architecture');
 INSERT INTO `core_coursesubject` VALUES(2,'database','Database & SQL Engineering','Beginner to Advanced','8 Weeks','Design normalized schemas, write fast queries, and manage production databases.','DBMS, Advance DBMS, SQL Server, MySQL, Stored Procedures');
@@ -100,13 +110,18 @@ INSERT INTO `core_coursesubject` VALUES(9,'database','Database Management System
 INSERT INTO `core_coursesubject` VALUES(10,'java','Java (Core & Advanced)','Beginner to Pro','12 Weeks','Master object-oriented programming, JSP, JDBC, and enterprise Java applications.','Core Java, Advanced Java, JSP & JDBC');
 INSERT INTO `core_coursesubject` VALUES(11,'programming','C, C++ & XML Programming','Foundation','8 Weeks','Strong programming fundamentals, pointers, linked lists, OOP concepts, and XML.','C (Computer Programming), C++ (Object Oriented Programming), XML');
 INSERT INTO `core_coursesubject` VALUES(12,'business','Business Courses','All Levels','6 Weeks','Career-focused training covering essential technology, business, and interview skills.','IT, Finance, Interview Facing Techniques, Technology, Entrepreneurship');
+DROP TABLE IF EXISTS `core_jobapplication`;
 CREATE TABLE `core_jobapplication` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `applicant_name` varchar(120) NOT NULL, `email` varchar(254) NOT NULL, `phone` varchar(30) NOT NULL, `resume_url` varchar(200) NOT NULL, `cover_note` LONGTEXT NOT NULL, `status` varchar(20) NOT NULL, `applied_at` DATETIME(6) NOT NULL, `opportunity_id` bigint NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `core_jobopening`;
 CREATE TABLE `core_jobopening` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `title` varchar(150) NOT NULL, `company` varchar(150) NOT NULL, `location` varchar(120) NOT NULL, `experience` varchar(60) NOT NULL, `skills` varchar(255) NOT NULL, `description` LONGTEXT NOT NULL, `is_placement_tieup` TINYINT(1) NOT NULL, `is_active` TINYINT(1) NOT NULL, `posted_at` DATETIME(6) NOT NULL, `category` varchar(80) NOT NULL, `department` varchar(80) NOT NULL, `last_date` date NULL, `pdf_url` varchar(200) NOT NULL, `requirements` LONGTEXT NOT NULL, `responsibilities` LONGTEXT NOT NULL, `status` varchar(20) NOT NULL, `video_url` varchar(200) NOT NULL, `job_type` varchar(60) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `core_jobopening` VALUES(24,'Software & Web Developer','Zestech Inc','Rajkot, Gujarat / Remote','0-3 Years','Python, .NET, Java, Web Development, SQL','Work with our engineering team on web, mobile, and custom software projects.',0,1,'2026-12-25 03:16:12.174791','Full-Time Job','IT & Engineering',NULL,'','','','Published','','Full-Time');
 INSERT INTO `core_jobopening` VALUES(25,'Mobile Application Developer','Zestech Inc','Rajkot, Gujarat / Remote','1-3 Years','Android, iOS, Cross-Platform, UI/UX','Build and maintain native and cross-platform mobile applications for clients.',0,1,'2026-12-25 03:16:12.180260','Full-Time Job','IT & Engineering',NULL,'','','','Published','','Full-Time');
 INSERT INTO `core_jobopening` VALUES(26,'Remote Developer Talent Pool','Zestech Inc','Remote','1-5 Years','Web, Mobile, Cloud, AI/ML, DevOps, QA','Join Zestech Inc''s remote engineering network serving global clients.',0,1,'2026-12-25 03:16:12.185487','Full-Time Job','IT & Engineering',NULL,'','','','Published','','Remote / Contract');
+DROP TABLE IF EXISTS `core_mediaasset`;
 CREATE TABLE `core_mediaasset` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `title` varchar(160) NOT NULL, `file_type` varchar(20) NOT NULL, `file` varchar(100) NULL, `external_url` varchar(200) NOT NULL, `target_section` varchar(30) NOT NULL, `uploaded_at` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `core_newslettersubscriber`;
 CREATE TABLE `core_newslettersubscriber` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `email` varchar(254) NOT NULL UNIQUE, `subscribed_at` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `core_service`;
 CREATE TABLE `core_service` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `title` varchar(140) NOT NULL, `slug` varchar(50) NOT NULL UNIQUE, `tagline` varchar(220) NOT NULL, `description` LONGTEXT NOT NULL, `icon` varchar(50) NOT NULL, `highlights` LONGTEXT NOT NULL, `display_order` integer unsigned NOT NULL CHECK (`display_order` >= 0)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `core_service` VALUES(1,'Application Development','application-development','Mobile App Development, Web Apps & UI/UX Design','At Zestechinc, we are your trusted partner for crafting innovative and tailored application solutions to help your business thrive in the digital age. Whether you''re a startup looking to make your mark or an established enterprise aiming to enhance your digital presence, our comprehensive application development services have got you covered.','smartphone','Mobile App Development (Android, iOS & Cross-Platform)
 Web App Development, E-commerce Solutions & PWAs
@@ -124,17 +139,23 @@ INSERT INTO `core_service` VALUES(4,'Hire Remote Developer','hire-remote-develop
 Web, Mobile (iOS/Android), UI/UX, Cloud, AI/ML & Blockchain
 DevOps, Automation & E-Commerce Solutions
 Streamlined Communication & Rigorous QA',4);
+DROP TABLE IF EXISTS `core_sitesettings`;
 CREATE TABLE `core_sitesettings` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `hero_badge` varchar(200) NOT NULL, `hero_title` varchar(200) NOT NULL, `hero_subtitle` LONGTEXT NOT NULL, `hero_cta_text` varchar(60) NOT NULL, `about_title` varchar(200) NOT NULL, `about_description` LONGTEXT NOT NULL, `about_mission` LONGTEXT NOT NULL, `about_vision` LONGTEXT NOT NULL, `seo_title` varchar(160) NOT NULL, `seo_description` LONGTEXT NOT NULL, `phone_primary` varchar(40) NOT NULL, `phone_secondary` varchar(40) NOT NULL, `email_primary` varchar(254) NOT NULL, `address` LONGTEXT NOT NULL, `footer_text` varchar(200) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `core_sitesettings` VALUES(1,'Business Courses • IT, Finance, Interview Facing, Technology & Entrepreneurship','We craft ecosystems that grow businesses.','We''re a full-service digital agency that believes being a Favorite brand is more valuable than just being a Famous one. We craft beautifully useful, connected ecosystems that grow businesses and build enduring relationships between brands and humans.','Contact Us','Building Connected Digital Ecosystems & Skilled Programmers','An initiative founded by Jayy Parmar in Rajkot, Gujarat — combining full-service software engineering with a global developer learning community.','To empower 25,000+ programmers and businesses with practical software engineering, remote talent, and career-ready training.','To be a Favorite technology partner known for quality, transparency, and lasting human-brand relationships.','Zestech Inc — Initiative By Jayy Parmar','Zestech Inc — Software, Web & Mobile App Development, Remote Developers, IT & Business Courses, and Placement Solutions in Rajkot, Gujarat.','+91 98242 18109','+91 63533 77895','jayyparmar@zestechinc.com','93, Panchvati Park Society, Near Jalaram Raghukul Hospital, Nr. Panchvati Hall, Street No - 3, Behind Shreenathji Tower, Rajkot - 360001, Gujarat, India','Copyright © Zestech Inc. All rights reserved.');
+DROP TABLE IF EXISTS `core_studentregistration`;
 CREATE TABLE `core_studentregistration` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `full_name` varchar(120) NOT NULL, `email` varchar(254) NOT NULL, `phone` varchar(30) NOT NULL, `course_or_service` varchar(150) NOT NULL, `education` varchar(120) NOT NULL, `city` varchar(100) NOT NULL, `notes` LONGTEXT NOT NULL, `created_at` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `core_teammember`;
 CREATE TABLE `core_teammember` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `name` varchar(120) NOT NULL, `role` varchar(120) NOT NULL, `bio` LONGTEXT NOT NULL, `photo` varchar(100) NULL, `static_photo` varchar(255) NOT NULL, `email` varchar(254) NOT NULL, `linkedin_url` varchar(200) NOT NULL, `display_order` integer unsigned NOT NULL CHECK (`display_order` >= 0), `is_active` TINYINT(1) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `core_teammember` VALUES(9,'Jayy Parmar','Founder','Founder of Zestech Inc. Guiding businesses and aspiring programmers across Rajkot and globally.','','images/team/team-1.png','jayyparmar@zestechinc.com','',1,1);
+DROP TABLE IF EXISTS `core_testimonial`;
 CREATE TABLE `core_testimonial` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `client_name` varchar(120) NOT NULL, `company` varchar(150) NOT NULL, `quote` LONGTEXT NOT NULL, `rating` smallint unsigned NOT NULL CHECK (`rating` >= 0)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `core_testimonial` VALUES(1,'Client Partner','Orange Exim Pvt. Ltd.','No matter what issue or questions pops up, you are always there to assist me. Thank you so much for your excellent assistance and great customer support through years.',5);
 INSERT INTO `core_testimonial` VALUES(2,'Client Partner','Anish Infotech Pvt. Ltd.','No matter what issue or questions pops up, you are always there to assist me. Thank you so much for your excellent assistance and great customer support through years.',5);
 INSERT INTO `core_testimonial` VALUES(3,'Client Partner','JD''s EYE Care','Reliable digital solutions and responsive support tailored to our organization''s needs.',5);
 INSERT INTO `core_testimonial` VALUES(4,'Client Partner','MR Enterprise','Trusted software and web development partner delivering consistent quality.',5);
+DROP TABLE IF EXISTS `django_admin_log`;
 CREATE TABLE `django_admin_log` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `object_id` LONGTEXT NULL, `object_repr` varchar(200) NOT NULL, `action_flag` smallint unsigned NOT NULL CHECK (`action_flag` >= 0), `change_message` LONGTEXT NOT NULL, `content_type_id` integer NULL, `user_id` integer NOT NULL, `action_time` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+DROP TABLE IF EXISTS `django_content_type`;
 CREATE TABLE `django_content_type` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `app_label` varchar(100) NOT NULL, `model` varchar(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `django_content_type` VALUES(1,'admin','logentry');
 INSERT INTO `django_content_type` VALUES(2,'auth','group');
@@ -155,6 +176,7 @@ INSERT INTO `django_content_type` VALUES(16,'core','activitylog');
 INSERT INTO `django_content_type` VALUES(17,'core','jobapplication');
 INSERT INTO `django_content_type` VALUES(18,'core','mediaasset');
 INSERT INTO `django_content_type` VALUES(19,'core','sitesettings');
+DROP TABLE IF EXISTS `django_migrations`;
 CREATE TABLE `django_migrations` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY, `app` varchar(255) NOT NULL, `name` varchar(255) NOT NULL, `applied` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `django_migrations` VALUES(1,'contenttypes','0001_initial','2026-12-21 09:30:58.565682');
 INSERT INTO `django_migrations` VALUES(2,'auth','0001_initial','2026-12-21 09:30:58.629477');
@@ -177,7 +199,7 @@ INSERT INTO `django_migrations` VALUES(18,'core','0001_initial','2026-12-21 09:3
 INSERT INTO `django_migrations` VALUES(19,'sessions','0001_initial','2026-12-21 09:30:59.085023');
 INSERT INTO `django_migrations` VALUES(20,'core','0002_alter_coursesubject_category','2026-12-21 10:11:14.702713');
 INSERT INTO `django_migrations` VALUES(21,'core','0003_activitylog_mediaasset_sitesettings_and_more','2026-12-22 05:56:06.300709');
+DROP TABLE IF EXISTS `django_session`;
 CREATE TABLE `django_session` (`session_key` varchar(40) NOT NULL PRIMARY KEY, `session_data` LONGTEXT NOT NULL, `expire_date` DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO `django_session` VALUES('wxi6xhcg0qwa9gxz4bnvg7haer3j6onx','.eJxtyjEOgCAMAMC_dDaGtgrSzxATiOkAklgn49_d1fnugl5a1ralNVdtabcOAhFnCgzDF5NpLSAY4oJhcoSjZ2Qm_3dXs1K7HSDuzadmELofjsMqvg:1xgxCn:iITZPbt4lcwuT1DpxnWSmXMzIew9yAc23Cgsxw8Q1wI','2027-01-08 04:47:01.640534');
-DELETE FROM `sqlite_sequence`;
 SET FOREIGN_KEY_CHECKS=1;
