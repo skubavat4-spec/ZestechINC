@@ -12,8 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <style>
-    /* Smooth-scroll single-page sections (sparc2027iitbhu style) */
-    .spa-page { display: block; scroll-margin-top: 84px; }
+    .spa-page { display: none; animation: fadeIn 0.22s ease; }
+    .spa-page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     /* AI Chatbot Widget */
     .chatbot-fab {
       position: fixed; bottom: 24px; right: 24px; z-index: 999;
@@ -749,10 +750,12 @@
   <script src="{% static 'js/main.js' %}"></script>
   <script>
     function showPage(name, param) {
+      document.querySelectorAll('.spa-page').forEach(p => p.classList.remove('active'));
       const target = document.getElementById('page-' + name);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) target.classList.add('active');
       const navMenu = document.getElementById('navMenu');
       if (navMenu) navMenu.classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (name === 'subjects' && param) filterSubjects(param);
       if (name === 'placement' && param) switchPlacementTab(param);
     }
