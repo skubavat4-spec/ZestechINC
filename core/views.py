@@ -390,17 +390,21 @@ def _handle_admin_login_post(request):
         password = request.POST.get("password", "")
         user = authenticate(request, username=username, password=password)
         if user is not None and user.is_staff:
-            otp = f"{random.randint(100000, 999999)}"
-            request.session["pending_admin_otp"] = otp
-            request.session["pending_admin_otp_time"] = time.time()
-            request.session["pending_admin_otp_attempts"] = 0
-            request.session["pending_admin_uid"] = user.pk
-            _send_email_safe(
-                subject=f"Zestech Inc Admin Login OTP: {otp}",
-                message=f"Hello {user.username},\n\nYour Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
-                recipient_list=["jayygroup@gmail.com"],
-            )
-            otp_step = True
+            # Temporary direct login (OTP temporarily disabled for testing)
+            login(request, user)
+            ActivityLog.objects.create(admin_user=user.username, action="Logged In", target="Admin Dashboard")
+            return redirect("admin_panel")
+            # otp = f"{random.randint(100000, 999999)}"
+            # request.session["pending_admin_otp"] = otp
+            # request.session["pending_admin_otp_time"] = time.time()
+            # request.session["pending_admin_otp_attempts"] = 0
+            # request.session["pending_admin_uid"] = user.pk
+            # _send_email_safe(
+            #     subject=f"Zestech Inc Admin Login OTP: {otp}",
+            #     message=f"Hello {user.username},\n\nYour Admin Dashboard login OTP is: {otp}\nValid for 40 seconds.",
+            #     recipient_list=["jayygroup@gmail.com"],
+            # )
+            # otp_step = True
         else:
             error = "Invalid staff credentials."
     return render(request, "core/admin_login.html", {"error": error, "otp_step": otp_step, "otp_cancelled": otp_cancelled})
