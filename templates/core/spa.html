@@ -788,11 +788,19 @@
       if (!f || !m) return;
       f.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const res = await fetch(f.action, { method: 'POST', body: new FormData(f) });
-        const data = await res.json();
-        m.textContent = data.message;
-        m.style.color = data.ok ? '#059669' : '#dc2626';
-        if (data.ok) f.reset();
+        const btn = f.querySelector('button[type="submit"]');
+        if (btn && btn.disabled) return;
+        const orig = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+        try {
+          const res = await fetch(f.action, { method: 'POST', body: new FormData(f) });
+          const data = await res.json();
+          m.textContent = data.message;
+          m.style.color = data.ok ? '#059669' : '#dc2626';
+          if (data.ok) f.reset();
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = orig; }
+        }
       });
     }
     // Registration with 40s Email OTP & 3-attempt limit
@@ -817,14 +825,21 @@
       }, 1000);
     }
     async function resendRegOtp() {
-      const fd = new FormData();
-      fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
-      fd.append('step', 'resend_otp');
-      const res = await fetch('{% url "api_register" %}', { method: 'POST', body: fd });
-      const data = await res.json();
-      regOtpMsg.textContent = data.message;
-      regOtpMsg.style.color = data.ok ? '#059669' : '#dc2626';
-      if (data.ok) startRegTimer();
+      const rBtn = document.getElementById('regResendBtn');
+      if (rBtn && rBtn.disabled) return;
+      if (rBtn) { rBtn.disabled = true; rBtn.textContent = 'Sending...'; }
+      try {
+        const fd = new FormData();
+        fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        fd.append('step', 'resend_otp');
+        const res = await fetch('{% url "api_register" %}', { method: 'POST', body: fd });
+        const data = await res.json();
+        regOtpMsg.textContent = data.message;
+        regOtpMsg.style.color = data.ok ? '#059669' : '#dc2626';
+        if (data.ok) startRegTimer();
+      } finally {
+        if (rBtn) { rBtn.disabled = false; rBtn.textContent = 'Resend OTP'; }
+      }
     }
     if (regForm) {
       regForm.addEventListener('submit', async (e) => {

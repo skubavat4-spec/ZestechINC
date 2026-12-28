@@ -129,6 +129,8 @@ def api_register(request):
         pending_data = request.session.get("pending_reg_data")
         if not pending_data:
             return JsonResponse({"ok": False, "message": "Session expired. Please fill the registration form again."}, status=400)
+        if time.time() - request.session.get("pending_reg_otp_time", 0) < 5:
+            return JsonResponse({"ok": True, "otp_required": True, "message": f"OTP already sent to {pending_data['email']} (valid for 40s)."})
         otp = f"{random.randint(100000, 999999)}"
         request.session["pending_reg_otp"] = otp
         request.session["pending_reg_otp_time"] = time.time()
@@ -190,6 +192,8 @@ def api_register(request):
 
     form = StudentRegistrationForm(request.POST)
     if form.is_valid():
+        if time.time() - request.session.get("pending_reg_otp_time", 0) < 5 and request.session.get("pending_reg_otp"):
+            return JsonResponse({"ok": True, "otp_required": True, "message": f"6-digit OTP already sent to {form.cleaned_data['email']} (valid for 40s)."})
         otp = f"{random.randint(100000, 999999)}"
         request.session["pending_reg_otp"] = otp
         request.session["pending_reg_otp_time"] = time.time()
@@ -216,6 +220,9 @@ def api_register(request):
 def api_contact(request):
     form = ContactInquiryForm(request.POST)
     if form.is_valid():
+        cd = form.cleaned_data
+        if ContactInquiry.objects.filter(email=cd["email"], subject=cd["subject"], message=cd["message"]).exists():
+            return JsonResponse({"ok": True, "message": "Thank you! Your message has already been received by Zestech Inc."})
         inq = form.save()
         _send_email_safe(
             subject=f"New Contact Enquiry: {inq.subject}",
