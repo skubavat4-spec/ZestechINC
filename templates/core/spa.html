@@ -15,6 +15,12 @@
     .spa-page { display: none; animation: fadeIn 0.22s ease; }
     .spa-page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .nav-toggle { color: #ffffff !important; border: 1px solid rgba(255,255,255,0.45) !important; background: rgba(255,255,255,0.12) !important; }
+    @media (max-width: 992px) {
+      #navMenu { background: #0b1120 !important; border-bottom: 1px solid rgba(56,189,248,0.25) !important; max-height: 82vh; overflow-y: auto; }
+      #navMenu .dropdown-menu { background: rgba(255,255,255,0.06) !important; }
+      #navMenu .dropdown-menu a { color: #e2e8f0 !important; }
+    }
     /* AI Chatbot Widget */
     .chatbot-fab {
       position: fixed; bottom: 24px; right: 24px; z-index: 999;
