@@ -849,17 +849,24 @@
     if (regOtpForm) {
       regOtpForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const res = await fetch(regOtpForm.action, { method: 'POST', body: new FormData(regOtpForm) });
-        const data = await res.json();
-        regOtpMsg.textContent = data.message;
-        regOtpMsg.style.color = data.ok ? '#059669' : '#dc2626';
-        if (data.verified) {
-          clearInterval(regCountdown);
-          regForm.reset();
-          regOtpForm.reset();
-          regOtpForm.style.display = 'none';
-          regMsg.textContent = 'Registration Successful! ' + data.message;
-          regMsg.style.color = '#059669';
+        const btn = regOtpForm.querySelector('button[type="submit"]');
+        if (btn && btn.disabled) return;
+        if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+        try {
+          const res = await fetch(regOtpForm.action, { method: 'POST', body: new FormData(regOtpForm) });
+          const data = await res.json();
+          regOtpMsg.textContent = data.message;
+          regOtpMsg.style.color = data.ok ? '#059669' : '#dc2626';
+          if (data.verified) {
+            clearInterval(regCountdown);
+            regForm.reset();
+            regOtpForm.reset();
+            regOtpForm.style.display = 'none';
+            regMsg.textContent = 'Registration Successful! ' + data.message;
+            regMsg.style.color = '#059669';
+          }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Verify OTP & Complete'; }
         }
       });
     }
