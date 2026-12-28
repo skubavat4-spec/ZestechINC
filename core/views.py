@@ -1,5 +1,6 @@
 import json
 import random
+import threading
 import time
 from datetime import date
 
@@ -83,7 +84,8 @@ def _send_email_safe(subject, message, recipient_list):
         return False, str(exc)
 
 
-def _get_site_settings():
+def _send_email_async(subject, message, recipient_list):
+    threading.Thread(target=_send_email_safe, args=(subject, message, recipient_list), daemon=True).start()
     obj, _ = SiteSettings.objects.get_or_create(pk=1)
     return obj
 
@@ -166,17 +168,17 @@ def api_register(request):
                 request.session.pop("pending_reg_otp_attempts", None)
                 request.session.pop("pending_reg_data", None)
                 reg = form.save()
-                _send_email_safe(
+                _send_email_async(
                     subject=f"Welcome to Zestech Inc — Registration Confirmed ({reg.course_or_service})",
                     message=(
                         f"Hello {reg.full_name},\n\n"
                         f"Your email OTP is verified and your registration with Zestech Inc for '{reg.course_or_service}' is confirmed!\n"
                         f"Our team will contact you shortly on {reg.phone}.\n\n"
-                        f"Best regards,\nZestech Inc (Initiative by Jayy Parmar)\nRajkot, Gujarat | +91 98242 18109"
+                        f"- Zestech Inc Security"
                     ),
                     recipient_list=[reg.email],
                 )
-                _send_email_safe(
+                _send_email_async(
                     subject=f"New Verified Registration: {reg.full_name} ({reg.course_or_service})",
                     message=f"Name: {reg.full_name}\nEmail: {reg.email}\nPhone: {reg.phone}\nCourse/Service: {reg.course_or_service}\nCity: {reg.city}",
                     recipient_list=["jayygroup@gmail.com"],
@@ -200,12 +202,13 @@ def api_register(request):
         request.session["pending_reg_otp_attempts"] = 0
         request.session["pending_reg_data"] = form.cleaned_data
         ok, err = _send_email_safe(
-            subject="Zestech Inc — Registration Email Verification OTP",
+            subject=f"Zestech Inc - Email Verification OTP: {otp}",
             message=(
                 f"Hello {form.cleaned_data['full_name']},\n\n"
-                f"Your 6-digit OTP to complete registration at Zestech Inc is: {otp}\n"
-                f"This OTP is valid for 40 seconds.\n\n"
-                f"Please enter this OTP on the registration form."
+                f"Your 6-digit Zestech Inc verification OTP is: {otp}\n\n"
+                f"This OTP is valid for 40 seconds and can only be used once.\n"
+                f"Do not share this code with anyone.\n\n"
+                f"- Zestech Inc Security"
             ),
             recipient_list=[form.cleaned_data["email"]],
         )
