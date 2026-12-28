@@ -86,6 +86,9 @@ def _send_email_safe(subject, message, recipient_list):
 
 def _send_email_async(subject, message, recipient_list):
     threading.Thread(target=_send_email_safe, args=(subject, message, recipient_list), daemon=True).start()
+
+
+def _get_site_settings():
     obj, _ = SiteSettings.objects.get_or_create(pk=1)
     return obj
 
