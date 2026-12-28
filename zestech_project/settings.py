@@ -69,22 +69,32 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "zestech_project.wsgi.application"
 
-# Database: use /tmp/db.sqlite3 on Vercel so writes (forms/admin) work on read-only filesystem
-LOCAL_DB = BASE_DIR / "db.sqlite3"
+# Database: MySQL locally (Laragon), /tmp/db.sqlite3 on Vercel serverless
 if IS_VERCEL:
+    LOCAL_DB = BASE_DIR / "db.sqlite3"
     VERCEL_DB = Path("/tmp/db.sqlite3")
     if not VERCEL_DB.exists() and LOCAL_DB.exists():
         shutil.copy2(LOCAL_DB, VERCEL_DB)
-    DB_PATH = VERCEL_DB
-else:
-    DB_PATH = LOCAL_DB
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": DB_PATH,
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": VERCEL_DB,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": os.environ.get("MYSQL_DATABASE", "zestechinc"),
+            "USER": os.environ.get("MYSQL_USER", "root"),
+            "PASSWORD": os.environ.get("MYSQL_PASSWORD", ""),
+            "HOST": os.environ.get("MYSQL_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("MYSQL_PORT", "3306"),
+            "OPTIONS": {
+                "charset": "utf8mb4",
+            },
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
