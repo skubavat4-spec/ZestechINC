@@ -9,10 +9,23 @@ class ContactInquiryForm(forms.ModelForm):
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "Your full name", "class": "form-input"}),
             "email": forms.EmailInput(attrs={"placeholder": "you@example.com", "class": "form-input"}),
-            "phone": forms.TextInput(attrs={"placeholder": "+91 98242 18109", "class": "form-input"}),
+            "phone": forms.TextInput(attrs={
+                "placeholder": "10-digit mobile number (digits only)",
+                "class": "form-input",
+                "inputmode": "numeric",
+                "pattern": "[0-9]{10}",
+                "maxlength": "10",
+                "oninput": "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)",
+            }),
             "subject": forms.TextInput(attrs={"placeholder": "How can we help you?", "class": "form-input"}),
             "message": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about your project, course, or inquiry...", "class": "form-input"}),
         }
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get("phone", "").strip()
+        if phone and (not phone.isdigit() or len(phone) != 10):
+            raise forms.ValidationError("Please enter a valid 10-digit mobile number (digits 0-9 only).")
+        return phone
 
 
 class StudentRegistrationForm(forms.ModelForm):

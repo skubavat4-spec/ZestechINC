@@ -849,9 +849,9 @@
     if (regOtpForm) {
       regOtpForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = regOtpForm.querySelector('button[type="submit"]');
-        if (btn && btn.disabled) return;
-        if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+        const vBtn = document.getElementById('regVerifyBtn');
+        if (vBtn && vBtn.disabled) return;
+        if (vBtn) { vBtn.disabled = true; vBtn.textContent = 'Verifying...'; }
         try {
           const res = await fetch(regOtpForm.action, { method: 'POST', body: new FormData(regOtpForm) });
           const data = await res.json();
@@ -866,7 +866,7 @@
             regMsg.style.color = '#059669';
           }
         } finally {
-          if (btn) { btn.disabled = false; btn.textContent = 'Verify OTP & Complete'; }
+          if (vBtn) { vBtn.disabled = false; vBtn.textContent = 'Verify OTP & Complete'; }
         }
       });
     }
