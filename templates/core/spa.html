@@ -829,13 +829,20 @@
     if (regForm) {
       regForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const res = await fetch(regForm.action, { method: 'POST', body: new FormData(regForm) });
-        const data = await res.json();
-        regMsg.textContent = data.message;
-        regMsg.style.color = data.ok ? '#059669' : '#dc2626';
-        if (data.otp_required && regOtpForm) {
-          regOtpForm.style.display = 'block';
-          startRegTimer();
+        const btn = regForm.querySelector('button[type="submit"]');
+        if (btn && btn.disabled) return;
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP...'; }
+        try {
+          const res = await fetch(regForm.action, { method: 'POST', body: new FormData(regForm) });
+          const data = await res.json();
+          regMsg.textContent = data.message;
+          regMsg.style.color = data.ok ? '#059669' : '#dc2626';
+          if (data.otp_required && regOtpForm) {
+            regOtpForm.style.display = 'block';
+            startRegTimer();
+          }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP & Register'; }
         }
       });
     }
